@@ -197,9 +197,7 @@ Keys: OK / ◀ / ▶ / ▲▼ / Back.
     generated into `flipper/images/qr_get_app.xbm`. ◀ Back and Back return
     to Waiting; OK and ▶ do nothing. A host that connects moves on to
     Ready. A tag read here shows Result · no host, as from Waiting. It
-    opens by itself once, when the app starts on a Flipper where no app
-    has ever connected: the settings file then records that it was shown,
-    and so does an app's first connection.
+    never opens by itself: the app starts on Waiting, also the first time.
 
 ## Mark as new, Mark as empty and Undo
 
