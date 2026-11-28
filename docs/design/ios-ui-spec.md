@@ -170,7 +170,7 @@ Bambuddy, each with its own chip) when both are (owner decision
 | Part | Spec |
 |---|---|
 | Shape | `Capsule()`, height 40, `.glassEffect()` on iOS 26+ (`.regularMaterial` below), 0.5 pt hairline, horizontal padding 14 leading / 6 trailing, 20 pt outer margin (the cards' own inset-grouped margin, so the capsule is as wide as the cards) and 12 pt under it |
-| Symbol | 16 pt, in the state's tint; a 12 pt spinner in its place while searching |
+| Symbol | 16 pt, in the state's tint; a 12 pt spinner in its place while searching. Both sit centred on the phrase's first text line (a spinner has no text baseline of its own, so it is boxed in one line of the phrase's font) |
 | Text | `.footnote.weight(.medium)` (13), `.primary`; a phrase that does not fit beside its chip wraps with the chip under it; text sizes above the second accessibility size are capped in the banner |
 | Action | capsule chip height 28, padding 12, `.tint` fill, white `.footnote.weight(.semibold)` label |
 
@@ -263,6 +263,7 @@ tooltip.
 ### Row states and copy
 
 Same model and texts as the macOS table; only the entry column differs.
+A spinner in the status line sits centred on the text's first line, like the symbols.
 
 | State | Status text | Symbol | Tint | Entry block / actions |
 |---|---|---|---|---|

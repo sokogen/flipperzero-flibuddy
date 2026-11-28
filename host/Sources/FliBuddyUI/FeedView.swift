@@ -587,6 +587,8 @@ struct FeedRowView: View {
 }
 
 /// A spinner while something runs, else the state's SF Symbol in its tint.
+/// The spinner sits on the first line of the surrounding font, so it lines
+/// up with its text in a `.firstTextBaseline` stack.
 struct StatusSymbolView: View {
     let symbol: StatusSymbol
     let tint: StatusTint
@@ -594,7 +596,9 @@ struct StatusSymbolView: View {
     var body: some View {
         switch symbol {
         case .progress:
-            ProgressView().controlSize(.small)
+            TextLineBox(width: 18) {
+                ProgressView().controlSize(.small)
+            }
         case .symbol(let name):
             Image(systemName: name).foregroundStyle(tint.color)
         }

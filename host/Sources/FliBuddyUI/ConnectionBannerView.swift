@@ -57,7 +57,7 @@ struct ConnectionBannerView: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             symbol(item)
             Text(item.text)
-                .font(.footnote.weight(.medium))
+                .font(Self.phraseFont)
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -66,12 +66,15 @@ struct ConnectionBannerView: View {
         .accessibilityHint(item.detail ?? "")
     }
 
+    private static let phraseFont = Font.footnote.weight(.medium)
+
+    /// On the phrase's first line, spinner and symbol alike.
     @ViewBuilder private func symbol(_ item: StatusItem) -> some View {
         switch item.symbol {
         case .progress:
-            ProgressView()
-                .controlSize(.mini)
-                .frame(width: 16, height: 16)
+            TextLineBox(font: Self.phraseFont, width: 16) {
+                ProgressView().controlSize(.mini)
+            }
         case .symbol(let name):
             Image(systemName: name)
                 .font(.callout)
