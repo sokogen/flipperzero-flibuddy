@@ -117,6 +117,26 @@ struct WatchNavigationTests {
         #expect(navigation.path == [.row(b)])
     }
 
+    @Test func aRowThatStartsWaitingStaysClosedWhenOpeningIsOff() {
+        var navigation = WatchNavigation(rows: [Row(id: a, isWaiting: false)])
+        navigation.opensWaitingRows = false
+
+        navigation.update(rows: [Row(id: b, isWaiting: true), Row(id: a, isWaiting: false)])
+
+        #expect(navigation.path.isEmpty)
+    }
+
+    @Test func aSavedRowPopsToTheFeedWithoutOpeningTheNextWhenOpeningIsOff() {
+        var navigation = WatchNavigation(rows: [Row(id: a, isWaiting: true), Row(id: b, isWaiting: true)])
+        navigation.opensWaitingRows = false
+        navigation.open(a)
+        navigation.update(rows: [Row(id: a, isWaiting: false), Row(id: b, isWaiting: true)])
+
+        navigation.popAfterSave(a)
+
+        #expect(navigation.path.isEmpty)
+    }
+
     @Test func aRescanOrReopenOpensTheRowAgain() {
         var navigation = WatchNavigation(rows: [Row(id: a, isWaiting: false)])
 

@@ -45,5 +45,5 @@ unfocused="$store -FliBuddyDemoFocus none"
 "$shot" -a dark "$pad" "$out/ipad-3-feed-dark.png" $unfocused
 
 # Apple Watch
-"$shot" "$watch" "$out/watch-1-feed.png" $store
+"$shot" "$watch" "$out/watch-1-feed.png" $unfocused
 }

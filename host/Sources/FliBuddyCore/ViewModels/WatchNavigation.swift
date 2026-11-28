@@ -28,6 +28,11 @@ public struct WatchNavigation: Equatable, Sendable {
     public var path: [Screen] = []
     /// The feed, newest first, as of the last `update(rows:)`.
     public private(set) var rows: [Row] = []
+    /// A waiting row opens its own detail. Off for the demo's
+    /// `-FliBuddyDemoFocus none` (the watch's counterpart of the keyboard
+    /// staying down), so a screenshot lands on the feed, not on whichever
+    /// scripted tag started waiting first.
+    public var opensWaitingRows = true
 
     public init(path: [Screen] = [], rows: [Row] = []) {
         self.path = path
@@ -47,7 +52,7 @@ public struct WatchNavigation: Equatable, Sendable {
     public mutating func update(rows new: [Row]) {
         let waiting = Set(rows.filter(\.isWaiting).map(\.id))
         rows = new
-        guard isFeedShowing, let started = new.first(where: { $0.isWaiting && !waiting.contains($0.id) }) else {
+        guard opensWaitingRows, isFeedShowing, let started = new.first(where: { $0.isWaiting && !waiting.contains($0.id) }) else {
             return
         }
         path = [.row(started.id)]
@@ -85,7 +90,7 @@ public struct WatchNavigation: Equatable, Sendable {
     public mutating func popAfterSave(_ id: FeedRow.ID) {
         guard path.isEmpty || path == [.row(id)] else { return }
         guard rows.first(where: { $0.id == id })?.isWaiting != true else { return }
-        path = rows.first { $0.isWaiting && $0.id != id }.map { [.row($0.id)] } ?? []
+        path = opensWaitingRows ? rows.first { $0.isWaiting && $0.id != id }.map { [.row($0.id)] } ?? [] : []
     }
 
     private static func row(_ item: FeedItem) -> Row {
