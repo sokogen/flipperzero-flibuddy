@@ -148,6 +148,7 @@ landscape` and `Spools · portrait` frames of `FliBuddy iPad.dc.html`.
   iPhone's list of rows.
 - The sidebar's Spools badge counts the active spools of the last list; the
   iPad loads the list when the sidebar first shows so the count is there.
+- The connection banner takes the tiles' 28 pt side margin (20 pt on the iPhone), so it is as wide as the grid under it.
 - The connection banner stays on the feed; on Spools a Bambuddy problem
   shows as the Spools state instead.
 

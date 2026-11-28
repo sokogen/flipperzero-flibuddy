@@ -11,6 +11,7 @@ struct ConnectionBannerView: View {
     let banner: ConnectionBanner
     let openSettings: (() -> Void)?
     let perform: (StatusItem.Action) -> Void
+    @Environment(\.feedLayout) private var layout
 
     /// Half the one-line height: a capsule for one line, the same corners
     /// for two.
@@ -32,8 +33,9 @@ struct ConnectionBannerView: View {
         }
         .glassEffect(.regular, in: Self.shape)
         .overlay { Self.shape.strokeBorder(.separator, lineWidth: 0.5) }
-        // The cards' own inset (insetGrouped margin), 12 above the first.
-        .padding(.horizontal, 20)
+        // The cards' own inset (insetGrouped margin; the iPad tiles' margin),
+        // 12 under it.
+        .padding(.horizontal, layout.showsTiles ? FeedLayout.tileMargin : 20)
         .padding(.bottom, 12)
     }
 
