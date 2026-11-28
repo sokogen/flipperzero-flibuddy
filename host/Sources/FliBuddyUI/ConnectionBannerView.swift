@@ -32,8 +32,9 @@ struct ConnectionBannerView: View {
         }
         .glassEffect(.regular, in: Self.shape)
         .overlay { Self.shape.strokeBorder(.separator, lineWidth: 0.5) }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
+        // The cards' own inset (insetGrouped margin), 12 above the first.
+        .padding(.horizontal, 20)
+        .padding(.bottom, 12)
     }
 
     private func line(_ entry: ConnectionBanner.Entry) -> some View {

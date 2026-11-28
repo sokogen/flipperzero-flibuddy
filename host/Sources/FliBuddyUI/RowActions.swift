@@ -117,15 +117,15 @@ struct RowActions: View {
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(lineLimit)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: style == .tile ? 22 : 30)
+                .frame(maxWidth: .infinity)
         }
-        .buttonBorderShape(.capsule)
-        .controlSize(style == .tile ? .regular : .large)
-        if prominent {
-            button.buttonStyle(.borderedProminent)
-        } else {
-            button.buttonStyle(.bordered)
-        }
+        #if os(iOS)
+        button.buttonStyle(
+            CapsuleButtonStyle(role: prominent ? .primary : .secondary, minHeight: style == .tile ? 36 : 44)
+        )
+        #else
+        button
+        #endif
     }
 }
 
@@ -414,6 +414,8 @@ struct LinkSpoolSheet: View {
                     }
                 }
             }
+            // The list sits close under the search field.
+            .contentMargins(.top, 4, for: .scrollContent)
             .overlay {
                 if feed.isLoadingLinkCandidates {
                     ProgressView()
@@ -501,33 +503,60 @@ struct LinkSpoolSheet: View {
     #endif
 }
 
-/// A spool in the Link picker: swatch, title, "colour · brand · n g left",
-/// its note, and the tag it already carries.
+/// A spool in the Link picker, the Spools list's row without its chevron:
+/// swatch on the title's line, the title with the tag glyph at its trailing
+/// end, "colour · brand · n g left" and the note under it. The tag id the
+/// glyph stands for is in the accessibility label.
 struct SpoolPickerRow: View {
     let spool: Spool
 
     var body: some View {
-        HStack(spacing: 12) {
-            SwatchView(swatch: spool.rgba.flatMap(Swatch.init(rgba:)))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(FeedItem.title(material: spool.material, subtype: spool.subtype))
-                Text(LinkPickerModel.subtitle(spool)).font(.caption).foregroundStyle(.secondary)
+        HStack(alignment: .top, spacing: 12) {
+            SwatchView(swatch: spool.rgba.flatMap(Swatch.init(rgba:)), size: 28, firstLine: .headline)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(FeedItem.title(material: spool.material, subtype: spool.subtype))
+                        .font(.headline)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    #if os(iOS)
+                    if LinkPickerModel.badge(spool) != nil {
+                        Image(systemName: "tag")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    #else
+                    // The Mac has the width for the id itself.
+                    if let badge = LinkPickerModel.badge(spool) {
+                        Text(badge)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(.quaternary, in: .capsule)
+                    }
+                    #endif
+                }
+                Text(LinkPickerModel.subtitle(spool))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
                 if let note = spool.note, !note.isEmpty {
-                    Text(note).font(.caption).foregroundStyle(.tertiary)
+                    Text(note).font(.footnote).foregroundStyle(.tertiary).lineLimit(1)
                 }
             }
-            .lineLimit(1)
-            Spacer()
-            if let badge = LinkPickerModel.badge(spool) {
-                Text(badge)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(.quaternary, in: .capsule)
-            }
         }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
         .help("Spool #\(spool.id)")
+    }
+
+    private var accessibilityLabel: String {
+        var parts = [FeedItem.title(material: spool.material, subtype: spool.subtype), LinkPickerModel.subtitle(spool)]
+        if let note = spool.note, !note.isEmpty { parts.append(note) }
+        if let badge = LinkPickerModel.badge(spool) { parts.append(badge) }
+        return parts.joined(separator: ", ")
     }
 }
 #endif

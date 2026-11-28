@@ -169,7 +169,7 @@ Bambuddy, each with its own chip) when both are (owner decision
 
 | Part | Spec |
 |---|---|
-| Shape | `Capsule()`, height 40, `.glassEffect()` on iOS 26+ (`.regularMaterial` below), 0.5 pt hairline, horizontal padding 14 leading / 6 trailing, 16 pt outer margin |
+| Shape | `Capsule()`, height 40, `.glassEffect()` on iOS 26+ (`.regularMaterial` below), 0.5 pt hairline, horizontal padding 14 leading / 6 trailing, 20 pt outer margin (the cards' own inset-grouped margin, so the capsule is as wide as the cards) and 12 pt under it |
 | Symbol | 16 pt, in the state's tint; a 12 pt spinner in its place while searching |
 | Text | `.footnote.weight(.medium)` (13), `.primary`; a phrase that does not fit beside its chip wraps with the chip under it; text sizes above the second accessibility size are capped in the banner |
 | Action | capsule chip height 28, padding 12, `.tint` fill, white `.footnote.weight(.semibold)` label |
@@ -226,7 +226,7 @@ row: the title line holds the title alone (see "Tag details").
 
 | Part | Spec |
 |---|---|
-| Swatch | 28 pt `Circle()` from the tag or spool RGBA, 0.5 pt `.separator` stroke; no colour: 1.5 pt dashed `.tertiary` outline. Hidden from VoiceOver. 12 pt to the text. |
+| Swatch | 28 pt `Circle()` from the tag or spool RGBA, 1 pt stroke of the primary label colour at 25 % (dark on light, light on dark, so black and white filament keep an edge in both modes); no colour: 1.5 pt dashed `.tertiary` outline. Hidden from VoiceOver. 12 pt to the text. Centred on the title's (first) line, not on the whole text block, on every row type; the header aligns to its top (`SwatchView(firstLine: .headline)`). The same in the Spools list and the Link sheet. |
 | Title | material + subtype, `.headline` (17 sb). Blank tags: `NTAG 7-byte UID 04A2…`. |
 | Colour line | `.subheadline` `.secondary` (15), 2 pt under the title: colour name, Bambu colour code, amount, joined by ` · `: `Bambu Green · 10501 · 590 g left of 1000`, `Bambu Green · 10501 · label 1000 g` (no spool yet), `Jade White · archived`. Parts that are unknown are left out; never the hex. While Bambuddy's colour names are unavailable the name is left out. The code comes from the spool's `material_number` or the tag's `tag_info.code`. |
 | Status | symbol 17 pt in its tint + phrase, `.subheadline` (15), 6 pt under the colour line; `.secondary`, `.red` only for errors. |
@@ -240,8 +240,8 @@ the entry states of the table below:
 | Weight field | full width, height 64, `tertiarySystemFill`, `.rect(cornerRadius: 14)`, padding 16; focus ring 2 pt `.tint`. Value `.system(.largeTitle, design: .rounded).bold().monospacedDigit()` scaled to 34 pt; the selected suggestion is highlighted (system selection); an empty field shows `0` in `.tertiary`. Unit `g` `.title2.weight(.semibold)` `.secondary` (22) after the value. The mode word (`gross` / `net`) right-aligned inside the field, `.footnote` `.secondary` (13). Accessibility label `Gross weight, grams` / `Net weight, grams`. |
 | Net / Gross | segmented, full width, height 32, capsule track; labels 14 sb. |
 | Readout | `.footnote.monospacedDigit()` `.secondary` (13): `Saves 590 g left · 832 − 242 g core` (gross), `Saves 590 g left` (net), `Type the scale reading` (empty), `Below the core weight (242 g)` in `.red`. |
-| Save | full width, height 44, a tinted button (`.bordered`, capsule: the tint at about 14 % with `.tint` text), `.headline` (17 sb): `Save` / `Saving…`; disabled (45 % look) when empty, below the core or saving. Not filled: the weight is the focus. With Increase Contrast it is `.borderedProminent` (the tinted text reaches about 3.4:1). |
-| Actions | rows with no spool (Not in Bambuddy, Flipper asks, Deleted): **New** (**New…** without material) and **Link to existing…** as two equal 44 pt capsules, 10 apart, 15 sb; the prominent one first, `.tint` with white text (New unless the Flipper asked to link), the other `tertiarySystemFill` with `.tint` text. |
+| Save | full width, height 44, the card's primary action: a filled capsule (`.tint`, white text; `CapsuleButtonStyle(.primary)`), `.headline` (17 sb): `Save` / `Saving…`; disabled when empty, below the core or saving: the same filled capsule at 40 %, so a disabled primary still reads as the primary. |
+| Actions | rows with no spool (Not in Bambuddy, Flipper asks, Deleted): **New** (**New…** without material) and **Link to existing…** as two equal 44 pt capsules, 10 apart, 15 sb; the prominent one first, `.tint` with white text (New unless the Flipper asked to link), the other `tertiarySystemFill` with `.tint` text. One button rule for the apps: the primary action of a card or screen is filled (`.tint`, white text), a secondary one is grey (`tertiarySystemFill`, tint text); both are the same `CapsuleButtonStyle`, exactly 44 pt high (36 on an iPad tile), dimmed to 40 % when disabled. The empty states' call to action is the primary capsule too. |
 
 A row without an entry block or actions has a minimum height of 76.
 
@@ -347,7 +347,7 @@ beyond this is the builder's call.
 
 ## Empty and blocking states (`ContentUnavailableView`)
 
-- Empty feed, the first thing missing first (`FeedEmptyState`):
+- Empty feed (and the Spoolman notice), on `systemGroupedBackground` like the feed's cards, its call to action the primary `CapsuleButtonStyle` capsule (`.headline`) rather than a text link; the first thing missing first (`FeedEmptyState`):
   - no server (no URL or key): `server.rack`, `Connect Bambuddy`, `Scan the
     API-key QR code in Bambuddy, or type its address.`, **Open Settings**
     (the Spools tab's words);
@@ -453,7 +453,7 @@ when connected, `Searching…` with a spinner in its place while scanning.
 The discovered Flippers list under Scan (name, signal `Nearby · strong` /
 `Nearby` as on the watch, a checkmark on the chosen one) stays as shipped;
 the design does not show it. Rows are at least 52 pt high. The Empty spool
-picker lists Bambuddy's spool catalog, loaded each time Settings opens;
+picker (a navigation row, the entry's name trailing, on iOS) lists Bambuddy's spool catalog, loaded each time Settings opens;
 there is no Reload (the design has none), a failed load shows in red under
 the picker, and Test connection loads it again; without an https URL and a
 key nothing loads (no error on a fresh install). The mock-up's four names
@@ -512,7 +512,7 @@ to the spool id, so the order never jumps between loads.
 
 | Part | Spec |
 |---|---|
-| Swatch | 28 pt circle, the spool's RGBA, `.separator` hairline; dashed outline without a colour |
+| Swatch | 28 pt circle, the spool's RGBA, the feed's stroke, centred on the title line; dashed outline without a colour |
 | Title | `PLA Matte` (material + subtype, as the feed), `.headline` |
 | Sub line | `Charcoal · Bambu Lab` (colour name, brand; absent parts left out), `.subheadline` `.secondary` |
 | Detail line | `410 g left of 1000 · updated 3 d ago`, `.footnote` `.secondary`, monospaced digits, one line; where it does not fit (or without `updated_at`) the remaining alone |
@@ -530,6 +530,7 @@ clock reads `just now`). VoiceOver spells the unit out (`3 days ago`).
 |---|---|
 | First load (no list yet) | a spinner, `Loading spools…` |
 | Pull to refresh | the system refresh control over the list |
+| *(every state with an action)* | the action is the primary `CapsuleButtonStyle` capsule, `.headline`, not a text link |
 | No server (no URL or key) | `server.rack`, `Connect Bambuddy`, `Scan the API-key QR code in Bambuddy, or type its address.`, **Open Settings** (the feed's no-server state of Task 13) |
 | Unreachable, list cached | the list stays; a line above it: `exclamationmark.triangle.fill` (orange) `Couldn't refresh · showing 10:42` (the time of the cached list) with a **Retry** chip |
 | Unreachable, nothing cached | `wifi.exclamationmark` (red), `Can't reach Bambuddy`, `Check that Bambuddy is running and on the same network.`, **Retry** |
@@ -639,7 +640,8 @@ the next section says how and why. What changed:
     Bambuddy`), and a tap weighs it. The 2026-10-27 new spool card (Save as
     new, Save with weight…, Set weight…, Cancel) is gone.
 15. Save (2026-11-05): a 44 pt tinted capsule, filled with Increase
-    Contrast.
+    Contrast. Superseded by the UI polish pass (2026-11-28): Save is the
+    filled primary capsule like New, always.
 16. Settings (2026-11-05): Forget This Flipper in its own section, the
     version footer, no Reload catalog, `Ready · inventory OK`, the signal
     in words.
@@ -670,13 +672,12 @@ Feed row, number pad and focus
 - The card is the row of its own inset-grouped `Section` with 16 pt row
   insets; the waiting-row hint is a 2 pt `.tint` stroke on the card's row
   background (24 pt continuous corner), not on the field. By eye.
-- Save and the capsules are stock `.bordered` / `.borderedProminent`
-  buttons with `.buttonBorderShape(.capsule)` at `.controlSize(.large)`;
-  the label's minimum height (30) gives about 44 pt rather than an exact
-  frame. Save is `.bordered` (`SaveEmphasis.tinted`), and
-  `.borderedProminent` when `colorSchemeContrast` is `.increased`. The
-  non-prominent capsule is the bordered style's tinted fill rather than
-  `tertiarySystemFill`. By eye.
+- Save and the capsules are one custom `CapsuleButtonStyle` (primary:
+  `.tint` fill, white text; secondary: `tertiarySystemFill`, tint text) with
+  a 44 pt minimum height and 40 % opacity when disabled. The stock
+  `.bordered` / `.borderedProminent` styles were taller than the design
+  (about 60 pt at `.controlSize(.large)`) and lost the tint when disabled.
+  `SaveEmphasis` still decides the Mac's Save.
 - While New or Link runs, the buttons dim; there is no spinner and the
   status keeps its phrase (the design's `Creating in Bambuddy…` row is the
   watch's only). A failed one keeps the actions for a retry.
@@ -745,8 +746,12 @@ Settings, QR, sheets and Clear
   it shows grey and stores nothing until a colour is picked. The title and
   `NTAG 7-byte · <uid>` sit in the navigation bar's centre. The material
   menu's empty entry reads `Choose` (the Mac keeps `Choose…`).
-- Link to existing: the rows are buttons with the `checkmark` on the
-  pick; the search field is always shown; no match is a
+- Link to existing: the rows are the Spools list's row (swatch on the
+  title line, `.headline` title, `.subheadline` colour · brand · n g left,
+  the note `.footnote` `.tertiary`) with the small `tag` glyph where the
+  spool carries a tag, not the monospaced id (it is in the VoiceOver label);
+  they are buttons with the `checkmark` on the
+  pick; the list sits 4 pt under the search field; the search field is always shown; no match is a
   `ContentUnavailableView` with `magnifyingglass`. Link with a pick that
   carries another tag asks with the alert; the iPad shows the inline
   warning instead (`ipados-ui-spec.md`).

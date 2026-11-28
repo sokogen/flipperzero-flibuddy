@@ -221,15 +221,18 @@ struct SpoolRowView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            SwatchView(swatch: row.swatch, size: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(row.title)
-                        .font(.headline)
-                    Spacer(minLength: 4)
-                    SpoolMarks(row: row)
+            // The swatch sits on the title's line, as in the feed.
+            HStack(alignment: .top, spacing: 12) {
+                SwatchView(swatch: row.swatch, size: 28, firstLine: .headline)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(row.title)
+                            .font(.headline)
+                        Spacer(minLength: 4)
+                        SpoolMarks(row: row)
+                    }
+                    SpoolLines(row: row)
                 }
-                SpoolLines(row: row)
             }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
@@ -254,7 +257,7 @@ struct SpoolTileView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            SwatchView(swatch: row.swatch, size: 28)
+            SwatchView(swatch: row.swatch, size: 28, firstLine: .headline)
             VStack(alignment: .leading, spacing: 2) {
                 // The marks share the title's line, so the lines under it keep the width.
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -363,9 +366,10 @@ struct SpoolsUnavailableView: View {
                 if action == .showAllMaterials {
                     Button(action.title) { perform(action) }
                 } else {
-                    Button(action.title) { perform(action) }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.capsule)
+                    Button { perform(action) } label: {
+                        Text(action.title).font(.headline).padding(.horizontal, 12)
+                    }
+                    .buttonStyle(CapsuleButtonStyle(role: .primary))
                 }
             }
         }

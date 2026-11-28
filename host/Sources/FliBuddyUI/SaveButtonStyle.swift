@@ -4,18 +4,22 @@ import SwiftUI
 // The watch has its own capsule style (Watch/).
 #if !os(watchOS)
 extension View {
-    /// The weight entry's Save: tinted, or filled with Increase Contrast
-    /// (`SaveEmphasis`). A capsule on iOS; on the Mac the design's 28 pt
-    /// push button.
-    func saveButtonStyle() -> some View {
-        modifier(SaveButtonModifier())
+    /// The weight entry's Save. On iOS the card's primary action: a filled
+    /// `CapsuleButtonStyle` capsule, like New. On the Mac tinted, or filled
+    /// with Increase Contrast (`SaveEmphasis`), the design's 28 pt push button.
+    func saveButtonStyle(minHeight: CGFloat = 44) -> some View {
+        modifier(SaveButtonModifier(minHeight: minHeight))
     }
 }
 
 private struct SaveButtonModifier: ViewModifier {
+    let minHeight: CGFloat
     @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
+        #if os(iOS)
+        content.buttonStyle(CapsuleButtonStyle(role: .primary, minHeight: minHeight))
+        #else
         switch SaveEmphasis.forContrast(increased: contrast == .increased) {
         case .prominent:
             content.buttonStyle(.borderedProminent).buttonBorderShape(Self.shape)
@@ -27,6 +31,7 @@ private struct SaveButtonModifier: ViewModifier {
             content.buttonStyle(.bordered).buttonBorderShape(.capsule)
             #endif
         }
+        #endif
     }
 
     #if os(macOS)
@@ -35,6 +40,45 @@ private struct SaveButtonModifier: ViewModifier {
     private static let shape = ButtonBorderShape.capsule
     #endif
 }
+
+#if os(iOS)
+/// The one capsule of the iPhone and iPad. A card's primary action (Save,
+/// New) is filled with the tint and white text; a secondary one (Link to
+/// existing…) is `tertiarySystemFill` with tint text. Both are `minHeight`
+/// high (44 on a card, 36 on a tile) and dim to 40 % when disabled, so a
+/// disabled primary still reads as the primary. The label brings its font.
+struct CapsuleButtonStyle: ButtonStyle {
+    enum Role { case primary, secondary }
+
+    var role: Role
+    var minHeight: CGFloat = 44
+
+    func makeBody(configuration: Configuration) -> some View {
+        CapsuleButton(configuration: configuration, role: role, minHeight: minHeight)
+    }
+}
+
+private struct CapsuleButton: View {
+    let configuration: ButtonStyleConfiguration
+    let role: CapsuleButtonStyle.Role
+    let minHeight: CGFloat
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        configuration.label
+            .foregroundStyle(role == .primary ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+            .frame(minHeight: minHeight)
+            .background(
+                role == .primary ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.tertiarySystemFill)),
+                in: .capsule
+            )
+            .contentShape(.capsule)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+    }
+}
+#endif
 
 #if os(macOS)
 /// The tint at 14 % (24 % in dark mode) with tinted text, 28 pt high: a

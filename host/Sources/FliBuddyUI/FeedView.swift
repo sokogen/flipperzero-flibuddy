@@ -144,11 +144,24 @@ public struct FeedView: View {
                     "FliBuddy works with Bambuddy's own inventory. Switch Bambuddy's inventory back from Spoolman in its settings, then retry."
                 )
             } actions: {
+                #if os(iOS)
+                Button {
+                    Task { await host.checkBambuddy() }
+                } label: {
+                    Text("Retry").font(.headline).padding(.horizontal, 12)
+                }
+                .buttonStyle(CapsuleButtonStyle(role: .primary))
+                .disabled(feed.isCheckingBambuddy)
+                #else
                 Button("Retry") {
                     Task { await host.checkBambuddy() }
                 }
                 .disabled(feed.isCheckingBambuddy)
+                #endif
             }
+            #if os(iOS)
+            .background(Color(uiColor: .systemGroupedBackground))
+            #endif
         } else if feed.items.isEmpty {
             emptyFeed(host.feedEmptyState.content)
         } else {
@@ -167,15 +180,22 @@ public struct FeedView: View {
                 #if os(macOS)
                 SettingsLink { Text(title) }
                 #else
-                Button(title) {
+                Button {
                     switch content.action {
                     case .scanForFlipper: (scanForFlipper ?? openSettings)?()
                     case .openSettings, nil: openSettings?()
                     }
+                } label: {
+                    Text(title).font(.headline).padding(.horizontal, 12)
                 }
+                .buttonStyle(CapsuleButtonStyle(role: .primary))
                 #endif
             }
         }
+        #if os(iOS)
+        // Grouped grey like the screens that list things.
+        .background(Color(uiColor: .systemGroupedBackground))
+        #endif
     }
 
     @ViewBuilder private var feedList: some View {
@@ -454,8 +474,8 @@ struct FeedRowView: View {
     /// macOS: three equal columns. iOS: the colour line and the status
     /// stacked under the title; a tile's swatch is 24, 10 from the text.
     private var headerContent: some View {
-        HStack(alignment: .center, spacing: isTile ? 10 : 12) {
-            SwatchView(swatch: item.swatch, size: isTile ? 24 : 28)
+        HStack(alignment: Self.headerAlignment, spacing: isTile ? 10 : 12) {
+            SwatchView(swatch: item.swatch, size: isTile ? 24 : 28, firstLine: Self.swatchLine)
             #if os(macOS)
             Text(item.title)
                 .font(.headline)
@@ -486,9 +506,19 @@ struct FeedRowView: View {
         }
     }
 
+    /// The Mac's row is one line, the swatch centred; a card or tile
+    /// centres it on the title (first line) instead of the whole block.
+    #if os(macOS)
+    private static let headerAlignment = VerticalAlignment.center
+    private static let swatchLine: Font? = nil
+    #else
+    private static let headerAlignment = VerticalAlignment.top
+    private static let swatchLine: Font? = .headline
+    #endif
+
     private var status: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 StatusSymbolView(symbol: item.statusSymbol, tint: item.statusTint)
                 Text(item.statusText)
                     .foregroundStyle(item.isError ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
@@ -719,9 +749,9 @@ struct WeightEntry: View {
                 } label: {
                     Text(feed.saveTitle(for: id))
                         .font(.subheadline.weight(.semibold))
-                        .frame(minWidth: 56, minHeight: 22)
+                        .frame(minWidth: 56)
                 }
-                .saveButtonStyle()
+                .saveButtonStyle(minHeight: 36)
                 .disabled(!feed.canSave(id))
                 .help("Save (\u{2318}S)")
                 .accessibilityHint(saveHelp)
@@ -746,11 +776,10 @@ struct WeightEntry: View {
             } label: {
                 Text(feed.saveTitle(for: id))
                     .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 30)
+                    .frame(maxWidth: .infinity)
             }
-            // 44 high: tinted, the weight above it is the focus.
+            // 44 high, filled: the card's primary action.
             .saveButtonStyle()
-            .controlSize(.large)
             .disabled(!feed.canSave(id))
             .accessibilityHint(saveHelp)
         }
