@@ -16,7 +16,10 @@ public struct WatchRootView: View {
         self.host = host
         self.receiver = receiver
         // Rows already waiting do not count as started.
-        _navigation = ViewState(initialValue: WatchNavigation(host.feed.items))
+        var navigation = WatchNavigation(host.feed.items)
+        // The demo's `-FliBuddyDemoFocus none`: stay on the feed.
+        navigation.opensWaitingRows = !host.feed.startsUnfocused
+        _navigation = ViewState(initialValue: navigation)
     }
 
     public var body: some View {
@@ -130,23 +133,26 @@ struct WatchFeedRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if !isReduced {
-                SwatchView(swatch: item.swatch, size: 16)
-            }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.watchTitle)
-                    .font(.headline)
-                    .lineLimit(lines)
-                    .truncationMode(.tail)
-                    .foregroundStyle(isReduced ? AnyShapeStyle(.white.opacity(0.55)) : AnyShapeStyle(.primary))
-                if !item.watchSubText.isEmpty {
-                    Text(item.watchSubText)
-                        .font(.footnote)
-                        .lineLimit(lines)
-                        .foregroundStyle(isReduced ? AnyShapeStyle(.white.opacity(0.35)) : AnyShapeStyle(.secondary))
+            // The swatch sits on the title's line, not mid-block.
+            HStack(alignment: .top, spacing: 8) {
+                if !isReduced {
+                    SwatchView(swatch: item.swatch, size: 16, firstLine: .headline)
                 }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(item.watchTitle)
+                        .font(.headline)
+                        .lineLimit(lines)
+                        .truncationMode(.tail)
+                        .foregroundStyle(isReduced ? AnyShapeStyle(.white.opacity(0.55)) : AnyShapeStyle(.primary))
+                    if !item.watchSubText.isEmpty {
+                        Text(item.watchSubText)
+                            .font(.footnote)
+                            .lineLimit(lines)
+                            .foregroundStyle(isReduced ? AnyShapeStyle(.white.opacity(0.35)) : AnyShapeStyle(.secondary))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             if !isReduced {
                 statusGlyph
                     .frame(width: 22)

@@ -140,7 +140,7 @@ by state:
 | Weight | centred, 54 high: value 50 sb rounded tabular digits, `g` 20 sb `.secondary` (the Spec table's 24 is superseded by the page) |
 | Line | 13, centred, one line: `Saves 590 g left`; `Turn the crown` when empty; red `Below the core weight (242 g)`; red `Error: <message>` in the error state |
 | Net / Gross | two pills side by side, 30 high, 4 apart, 13 sb; the selected one white with black text, the other white 16 % with white text |
-| Save | full width, 40 high capsule, tinted: `#0A84FF` at 26 % with `#4DA2FF` text, 16 sb: `Save` / `Saving…`; 45 % when it cannot save. Not filled: the number is the focus. |
+| Save | full width, 40 high capsule, filled `#0A84FF` with white text like New, 16 sb: `Save` / `Saving…`; 45 % when it cannot save (still filled, dimmed). |
 | Crown indicator | the page's 4 × 40 green-thumb bar on the right edge stands in for the system's crown indicator; use the system one |
 
 **Saved** (Saved, Timeout, Added to Bambuddy; also Marked as new / Marked
@@ -229,7 +229,7 @@ Feed rows take two lines at the accessibility sizes.
 Weight 50 sb rounded tabular · unit `g` 20 sb · screen title 17 sb · row
 and detail title 15 sb · sub lines, readout line, hints 13 · section
 headers and footers 12 · buttons 40 high (Scan 44), 16 sb (Scan 15 sb),
-capsules; Save tinted (`#0A84FF` 26 %, `#4DA2FF` text), New filled · pills 30 high 13 sb · platter `#222224` corner 20 · background
+capsules; Save and New filled (`#0A84FF`, white text) · pills 30 high 13 sb · platter `#222224` corner 20 · background
 black. Colours: blue `#0A84FF`, red `#FF453A`, green `#30D158`, orange
 `#FF9F0A`, gray `#8E8E93`, secondary `rgba(235,235,245,0.6)`, fills white
 16 %.
@@ -261,7 +261,7 @@ the next section says how and why. What changed:
 13. Settings arrive after each change applied on the iPhone.
 14. New adds the spool, `Added to Bambuddy` shows as a result with Weigh
     again (2026-11-05); the 2026-10-27 card is gone.
-15. Save is tinted (2026-11-05).
+15. Save is tinted (2026-11-05); filled like New since the UI polish pass (2026-11-28).
 
 ## Implemented differently (2026-10-27, updated 2026-11-05)
 
@@ -319,8 +319,9 @@ Row detail
   iPhone.`, also under a Flipper create request; a deleted spool has no hint
   and offers New when the tag has material. A failed New shows `Error:
   <message>` in red under the phrase.
-- Save's tinted fill is the watch blue at 26 % and its text `#4DA2FF`
-  (`WatchCapsuleButtonStyle.tintedFill` / `tintedText`). By eye.
+- Save and New are `WatchCapsuleButtonStyle` filled with the watch blue;
+  Weigh again is the secondary (white 16 %). The swatch sits on the title's
+  line in a feed row, not mid-block.
 - Entry: with no value the number reads a dimmed `0`, the line `Turn the
   crown`, and Save stays dimmed; the crown starts at 0. The line drops the
   gross sum (`Saves 590 g left`, as the iPad's short readout) to stay on
