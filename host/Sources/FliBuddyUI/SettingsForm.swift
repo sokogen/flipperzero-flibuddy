@@ -311,6 +311,11 @@ public struct SettingsForm: View {
                 Text("Entry #\(id)").tag(Int?.some(id))
             }
         }
+        #if os(iOS)
+        // The long entry name takes the row's width on its own page, rather
+        // than a value centred on a second line.
+        .pickerStyle(.navigationLink)
+        #endif
     }
 
     @ViewBuilder private var newItemErrors: some View {
