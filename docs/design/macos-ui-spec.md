@@ -145,6 +145,13 @@ line up.
 VoiceOver reads the header as one element: "PLA Basic, Bambu Green, 590 grams
 left of 1000, Enter weight" (the colour code is not read).
 
+**Remove** (2026-12-04): the row's context menu has **Remove** under Tag
+details (`trash`, destructive, no confirmation), and VoiceOver the action
+"Remove". It drops the row from FliBuddy's feed with its draft only;
+Bambuddy is not touched. Disabled while anything on the row waits for
+Bambuddy (a lookup, a save, New or Link, a Flipper write). Clear stays in
+the toolbar with ⌘⌫.
+
 **Tag details** (owner decision, 2026-10-27): the UID left the row. A
 right-click on a row (context menu, `info.circle`) or the VoiceOver action
 "Tag details" opens a sheet titled with the row title: UID, Bambuddy tag

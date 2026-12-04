@@ -117,10 +117,11 @@ They apply to every platform and override the design where they conflict.
 TabView {
   Tab("Feed", systemImage: "list.bullet") {
     NavigationStack {
-      FeedList()                       // List { ForEach(feed) { Section { FeedRow($0) } } }
+      FeedList()                       // List { ForEach(feed) { Section { FeedRow($0) } }
+                                       //        Section { Button("Clear feed", role: .destructive) } }
         .listSectionSpacing(.compact)
-        .navigationTitle("Feed")       // large title
-        .toolbar { Button("Clear", systemImage: "trash") }   // leading, icon only
+        .navigationTitle("Feed")       // large title, no toolbar button
+        // each row: .swipeActions(edge: .trailing, allowsFullSwipe: true) { Button("Remove", role: .destructive) }
         .safeAreaInset(edge: .top) { ConnectionBanner() }
         .overlay { ContentUnavailableView }                  // empty or blocking
         .sheet(item: $newRow)  { NewSpoolForm() }
@@ -153,9 +154,11 @@ TextField("Weight", value: $grams, format: .number)
 
 The app runs in portrait only. The tab bar hides while the number pad is
 up and comes back when it lowers.
-The Clear button sits at the trailing end of the navigation bar, icon only
-(`trash`), accessibility label "Clear feed"; disabled while the feed is
-empty (the iPhone page draws it top right).
+The navigation bar carries no button (2026-12-04: the `trash` icon that
+cleared the whole feed from the top right is gone). **Clear feed** is the
+last row of the list, after the last card: a section of its own, centred,
+in red, shown only while the feed has rows. A row goes on its own with a
+trailing swipe (see "Removing a row").
 
 ## Connection banner (top safe-area inset, under the large title)
 
@@ -371,9 +374,23 @@ beyond this is the builder's call.
 
 ## Clear
 
-Toolbar trash → `confirmationDialog` titled `Clear the feed?`, message
-`This clears the session log only. Nothing changes in Bambuddy.`, buttons
-**Clear feed** (destructive) · Cancel.
+**Clear feed** at the end of the list (or ⌘⌫ from a keyboard) →
+`confirmationDialog` titled `Clear the feed?`, message `This clears the
+session log only. Nothing changes in Bambuddy.`, buttons **Clear feed**
+(destructive) · Cancel.
+
+## Removing a row
+
+A trailing swipe on a card shows **Remove** (`trash`, destructive); a full
+swipe removes the row at once, with no confirmation, as Mail deletes. It
+drops the row from FliBuddy's feed with its draft weight and mode only;
+Bambuddy is not touched, and the tag scanned again comes back as a new
+row. While anything on the row waits for Bambuddy (a lookup, a save, New
+or Link from the host, a Flipper write) the swipe offers nothing, and the
+session refuses a removal that races one (`Session.remove(row:)`,
+`SessionSnapshot.busyRows`). VoiceOver reads Remove among the row's
+actions, from the swipe action. The watch keeps its own feed (its own
+Flipper link and session), so it does not follow.
 
 ## Sheets
 
@@ -637,7 +654,9 @@ the next section says how and why. What changed:
    a read applies and starts Test connection.
 10. New spool sheet: colour picker, Required / Optional, toolbar buttons.
 11. Link picker: `.searchable`, the move-link alert, toolbar buttons.
-12. Clear: `trash` button, `Clear feed` in the dialog.
+12. Clear: `trash` button, `Clear feed` in the dialog. Superseded
+    (2026-12-04): Clear feed is the last row of the list, the trash button
+    is gone, and a trailing swipe removes one row.
 13. Watch sync after each applied change, debounced.
 14. A tag not in Bambuddy (2026-11-05): `Not in Bambuddy` with New and
     Link to existing…; New adds the spool at its label weight (`Added to

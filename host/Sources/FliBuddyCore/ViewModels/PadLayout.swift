@@ -69,9 +69,18 @@ public enum FeedLayout: Equatable, Sendable {
     public var hasSidebar: Bool { self == .sidebar }
     /// The feed is a grid of tiles rather than a list of cards.
     public var showsTiles: Bool { self != .cards }
-    /// The connection banner over the feed and Clear in its toolbar;
-    /// beside the sidebar these live in the sidebar.
+    /// The connection banner over the feed; beside the sidebar the
+    /// connection states live in the sidebar.
     public var showsBanner: Bool { !hasSidebar }
+    /// Clear feed in the feed's toolbar: the portrait iPad's tiles, which
+    /// have neither the sidebar nor a list end to carry it.
+    public var clearsFromToolbar: Bool { self == .tabs }
+    /// Clear feed as the last row of the iPhone's list, out of the way of
+    /// the navigation bar (2026-12-04).
+    public var clearsAtListEnd: Bool { self == .cards }
+    /// One row goes with a trailing swipe on the iPhone's cards; the iPad's
+    /// tiles offer Remove in their context menu.
+    public var removesBySwipe: Bool { self == .cards }
     /// The iPhone's bottom tab bar hides while the number pad is up; the
     /// iPad's top one stays, or Settings would be out of reach while a row
     /// waits for a weight.

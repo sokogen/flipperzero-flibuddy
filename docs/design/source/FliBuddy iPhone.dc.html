@@ -29,8 +29,12 @@
       // List { ForEach(feed) {
       //   Section { FeedRow($0) } } }
       .navigationTitle("Feed")
-      .toolbar { Button("Clear",
-          systemImage: "trash") }
+      // no toolbar button; each row:
+      .swipeActions(edge: .trailing,
+          allowsFullSwipe: true) {
+        Button("Remove", role: .destructive) }
+      // last: Section { Button("Clear feed",
+      //   role: .destructive) }
       .safeAreaInset(edge: .top) {
           ConnectionBanner() }
       .overlay { ContentUnavailableView }
@@ -106,9 +110,7 @@ TextField("Weight", value: $grams,
 
               <sc-if value="{{ p.isFeed }}">
                 <div onClick="{{ p.onBg }}" style="padding:54px 16px 130px;display:flex;flex-direction:column;gap:12px;flex:1;box-sizing:border-box">
-                  <div style="height:44px;display:flex;justify-content:flex-end;align-items:center;pointer-events:none">
-                    <button onClick="{{ p.onClear }}" aria-label="Clear feed" style="pointer-events:auto;width:44px;height:44px;border-radius:22px;border:0;background:var(--fb-glass);box-shadow:inset 0 0 0 .5px var(--fb-glassb),0 2px 10px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;color:var(--fb-l1);cursor:pointer"><i class="ph ph-trash" title="trash" style="font-size:20px"></i></button>
-                  </div>
+                  <div style="height:44px"></div>
                   <div style="font-size:34px;line-height:41px;font-weight:700;letter-spacing:.37px;margin-top:-4px;pointer-events:none">Feed</div>
                   <div style="height:40px;flex:none;border-radius:20px;background:var(--fb-glass);box-shadow:inset 0 0 0 .5px var(--fb-glassb),0 2px 10px rgba(0,0,0,.06);display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;font-size:13px;font-weight:500">
                     <sc-if value="{{ p.st.banner.spin }}"><span style="width:12px;height:12px;border-radius:50%;border:1.5px solid var(--fb-fill2);border-top-color:var(--fb-l2);animation:fb-spin .8s linear infinite;box-sizing:border-box;flex:none"></span></sc-if>
@@ -165,6 +167,7 @@ TextField("Weight", value: $grams,
                         </sc-if>
                       </div>
                     </sc-for>
+                    <div style="border-radius:24px;background:var(--fb-card);overflow:hidden"><div onClick="{{ p.onClear }}" style="min-height:52px;display:flex;align-items:center;justify-content:center;padding:0 16px;font-size:17px;letter-spacing:-.4px;color:var(--fb-red);cursor:pointer">Clear feed</div></div>
                   </sc-if>
                 </div>
               </sc-if>

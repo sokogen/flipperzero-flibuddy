@@ -48,6 +48,7 @@
     LazyVGrid(columns: [GridItem(
       .adaptive(minimum: 300))]) {
       ForEach(feed) { FeedTile($0) } } }
+      // .contextMenu { Tag details; Remove }
   // at most 3 columns: 3 on 13", 2 on 11"
 }
 // portrait (regular, taller than wide):

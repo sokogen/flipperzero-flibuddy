@@ -40,7 +40,8 @@ detail is the feed as tiles in both.
   tiles, below.
 - **Portrait (regular width, the window taller than wide):** the `TabView`
   (Feed / Spools / Settings) as iPadOS's top tab bar, the iPhone connection banner
-  under the title, Clear as the `trash` icon button in the navigation bar,
+  under the title, Clear as the `trash` icon button in the navigation bar
+  (the tiles have no list end to carry it, unlike the iPhone's cards),
   the same tiles. The tab bar stays while the keyboard is up.
 - **Compact width** (a narrow Split View or Stage Manager window): the
   iPhone layout exactly, stacked cards and all.
@@ -196,6 +197,12 @@ presented as form sheets. Two differences on the iPad page:
   to tag <tag>. Saving moves the link to <uid>.`; the ✓ button then moves the
   link. Use the inline form on the iPad (it has the room) and the alert on
   the iPhone.
+- **Remove** (2026-12-04): a tile's context menu (long press) offers
+  **Tag details** and **Remove** (`trash`, destructive, no confirmation);
+  VoiceOver has Remove among the tile's actions. It drops the row from
+  FliBuddy's feed only, never Bambuddy's spool, and is disabled while
+  anything on the row waits for Bambuddy. A compact window removes with
+  the iPhone's swipe.
 - **Clear the feed?** is a centred alert-style dialog with **Clear feed**
   (destructive) and Cancel, same copy as the iPhone, in both orientations.
 

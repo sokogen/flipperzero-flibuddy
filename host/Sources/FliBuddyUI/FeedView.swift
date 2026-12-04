@@ -94,10 +94,10 @@ public struct FeedView: View {
             })
             .toolbar {
                 #if os(iOS)
-                // Icon only, at the trailing end of the bar (iPhone page);
-                // beside the iPad sidebar Clear feed is in the sidebar. ⌘⌫
-                // is a menu command.
-                if layout.showsBanner {
+                // Icon only, at the trailing end of the portrait iPad's bar;
+                // the iPhone has it at the end of the list, the landscape
+                // iPad in the sidebar. ⌘⌫ is a menu command.
+                if layout.clearsFromToolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Clear feed", systemImage: "trash") { confirmingClear.wrappedValue = true }
                             .labelStyle(.iconOnly)
@@ -248,6 +248,25 @@ public struct FeedView: View {
                         FeedRowView(feed: feed, item: item, focusedField: $focusedField)
                             .id(item.id)
                             .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
+                            // Like Mail: no confirmation, a full swipe removes.
+                            // VoiceOver offers it as an action of the row.
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                if feed.canRemove(item.id) {
+                                    Button(FeedRowView.removeTitle, systemImage: "trash", role: .destructive) {
+                                        Task { await feed.remove(item.id) }
+                                    }
+                                }
+                            }
+                    }
+                }
+                if layout.clearsAtListEnd {
+                    // Out of the way after the last row, still behind "Clear the feed?".
+                    Section {
+                        Button(role: .destructive) {
+                            confirmingClear.wrappedValue = true
+                        } label: {
+                            Text("Clear feed").frame(maxWidth: .infinity)
+                        }
                     }
                 }
             }
@@ -355,6 +374,23 @@ struct FeedRowView: View {
     /// Field 96 + unit + segmented 150 + Save, with 8 pt between them.
     static let entryWidth: CGFloat = 360
 
+    /// Drops the row from FliBuddy's feed only; Bambuddy keeps the spool.
+    static let removeTitle = "Remove"
+
+    /// The iPad's tiles and the Mac's rows offer Remove in the context
+    /// menu; the iPhone's cards with a swipe.
+    private var removesFromMenu: Bool {
+        #if os(iOS)
+        !layout.removesBySwipe
+        #else
+        true
+        #endif
+    }
+
+    private func remove() {
+        Task { await feed.remove(item.id) }
+    }
+
     var body: some View {
         content
             .contentShape(Rectangle())
@@ -364,9 +400,17 @@ struct FeedRowView: View {
                     Button(title) { reopenIfSaved() }
                 }
                 Button("Tag details") { showingDetails = true }
+                // The iPhone's swipe action is VoiceOver's already.
+                if removesFromMenu, feed.canRemove(item.id) {
+                    Button(Self.removeTitle) { remove() }
+                }
             }
             .contextMenu {
                 Button("Tag details", systemImage: "info.circle") { showingDetails = true }
+                if removesFromMenu {
+                    Button(Self.removeTitle, systemImage: "trash", role: .destructive) { remove() }
+                        .disabled(!feed.canRemove(item.id))
+                }
             }
             .sheet(isPresented: $showingDetails) {
                 if let details = feed.tagDetails(for: item.id) {

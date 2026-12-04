@@ -28,6 +28,7 @@
   FeedView()
     List(selection: $focusedRow) {
       ForEach(feed) { FeedRow($0) }
+        // .contextMenu { Tag details; Remove }
     }.listStyle(.inset)
     .toolbar {
       Button("Clear", systemImage: "trash")

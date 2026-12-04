@@ -71,6 +71,17 @@ struct FeedLayoutTests {
         // the iPhone's bottom tab bar gives the number pad its room; the iPad's top one stays
         #expect(FeedLayout.cards.hidesTabBarWhileTyping)
         #expect(!FeedLayout.tabs.hidesTabBarWhileTyping)
+        // Clear feed: in the sidebar, in the portrait iPad's toolbar, at the end of the iPhone's list
+        #expect(!FeedLayout.sidebar.clearsFromToolbar)
+        #expect(FeedLayout.tabs.clearsFromToolbar)
+        #expect(!FeedLayout.cards.clearsFromToolbar)
+        #expect(!FeedLayout.sidebar.clearsAtListEnd)
+        #expect(!FeedLayout.tabs.clearsAtListEnd)
+        #expect(FeedLayout.cards.clearsAtListEnd)
+        // a row goes with a swipe on the iPhone's cards, from the context menu on the iPad's tiles
+        #expect(FeedLayout.cards.removesBySwipe)
+        #expect(!FeedLayout.tabs.removesBySwipe)
+        #expect(!FeedLayout.sidebar.removesBySwipe)
         // the iPad asks "Clear the feed?" in a centred alert, the iPhone in an action sheet
         #expect(FeedLayout.sidebar.centresClearConfirmation)
         #expect(FeedLayout.tabs.centresClearConfirmation)
