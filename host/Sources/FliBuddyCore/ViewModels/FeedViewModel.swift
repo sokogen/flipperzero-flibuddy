@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// The session feed for the views: rows newest scan first, the weight draft
-/// of each row, and the host actions (save, reopen, New, Link, Clear).
+/// of each row, and the host actions (save, reopen, New, Link, Remove, Clear).
 @MainActor
 @Observable
 public final class FeedViewModel {
@@ -77,6 +77,8 @@ public final class FeedViewModel {
     /// This device in "by iPhone".
     private let hostName: String
     private var busy: Set<FeedRow.ID> = []
+    /// Rows the session works on (`SessionSnapshot.busyRows`), the Flipper's too.
+    private var sessionBusy: Set<FeedRow.ID> = []
     /// Rows that waited for a weight, or were saving one, at the last snapshot.
     private var waitingIDs: Set<FeedRow.ID> = []
     private var entryIDs: Set<FeedRow.ID> = []
@@ -101,6 +103,7 @@ public final class FeedViewModel {
         bambuddy = snapshot.bambuddy
         colorNamesProblem = snapshot.colorNamesProblem
         isCheckingBambuddy = snapshot.isCheckingBambuddy
+        sessionBusy = snapshot.busyRows
         for id in Set(weightTexts.keys).union(modes.keys).union(errors.keys) where rows[id] == nil {
             forget(id)
         }
@@ -406,6 +409,23 @@ public final class FeedViewModel {
     public func clear() async {
         await session.clear()
         apply(await session.snapshot)
+    }
+
+    /// Remove (a swipe on the iPhone, the context menu on the iPad and the
+    /// Mac) is offered for a row in the feed that nothing works on: no
+    /// save, New or Link of the host's, no lookup or Flipper write.
+    public func canRemove(_ id: FeedRow.ID) -> Bool {
+        itemsByID[id] != nil && !busy.contains(id) && !sessionBusy.contains(id)
+    }
+
+    /// Drops the row from the feed with its draft weight, mode and error;
+    /// Bambuddy is not touched. False when the row is busy or gone.
+    @discardableResult
+    public func remove(_ id: FeedRow.ID) async -> Bool {
+        guard canRemove(id) else { return false }
+        let removed = await session.remove(row: id)
+        apply(await session.snapshot)
+        return removed
     }
 
     // MARK: Plumbing

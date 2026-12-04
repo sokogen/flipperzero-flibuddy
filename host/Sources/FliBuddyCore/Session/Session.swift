@@ -122,16 +122,20 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// Delete, create on scan, from the host or the Flipper); the Spools tab
     /// loads again when it moves.
     public var inventoryRevision: Int
+    /// Rows something waits on Bambuddy for (a lookup, a Flipper intent, a
+    /// host save, New or Link); `Session.remove(row:)` refuses them.
+    public var busyRows: Set<FeedRow.ID>
 
     public init(
         rows: [FeedRow], bambuddy: BambuddyState, colorNamesProblem: String? = nil, isCheckingBambuddy: Bool = false,
-        inventoryRevision: Int = 0
+        inventoryRevision: Int = 0, busyRows: Set<FeedRow.ID> = []
     ) {
         self.rows = rows
         self.bambuddy = bambuddy
         self.colorNamesProblem = colorNamesProblem
         self.isCheckingBambuddy = isCheckingBambuddy
         self.inventoryRevision = inventoryRevision
+        self.busyRows = busyRows
     }
 }
 
@@ -164,6 +168,8 @@ public actor Session {
     /// Rows whose spool came from older settings, perhaps another Bambuddy:
     /// shown as they are, looked up again by tag before the next write.
     private var staleSpools: Set<FeedRow.ID> = []
+    /// How many runs (lookups, intents, host actions) work on each row now.
+    private var working: [FeedRow.ID: Int] = [:]
     /// Bambuddy's colour names, loaded once per configuration after the
     /// startup check; `nil` until then or after a failed load.
     private var colorNames: ColorNameResolver?
@@ -250,7 +256,7 @@ public actor Session {
     public var snapshot: SessionSnapshot {
         SessionSnapshot(
             rows: rows, bambuddy: bambuddy, colorNamesProblem: colorNamesProblem, isCheckingBambuddy: checking != nil,
-            inventoryRevision: inventoryRevision
+            inventoryRevision: inventoryRevision, busyRows: Set(working.keys)
         )
     }
 
@@ -258,6 +264,36 @@ public actor Session {
         rows.removeAll()
         staleSpools.removeAll()
         publish()
+    }
+
+    /// Drops one row from the feed, as Clear drops them all: Bambuddy is
+    /// not touched, and the tag scanned again comes back as a new row.
+    /// Refused (false) while the row is busy (`SessionSnapshot.busyRows`),
+    /// so nothing removes a row a write is still to land on; and for a row
+    /// that is gone already.
+    @discardableResult
+    public func remove(row id: FeedRow.ID) -> Bool {
+        guard let index = rows.firstIndex(where: { $0.id == id }) else { return false }
+        guard working[id] == nil else {
+            Log.notice(.session, "remove refused: id=\(rows[index].scanId) busy")
+            return false
+        }
+        let removed = rows.remove(at: index)
+        staleSpools.remove(id)
+        Log.info(.session, "remove: id=\(removed.scanId)")
+        publish()
+        return true
+    }
+
+    /// Runs `body` with the row marked busy (`SessionSnapshot.busyRows`).
+    private func whileWorking<T>(on id: FeedRow.ID, _ body: () async throws -> T) async rethrows -> T {
+        working[id, default: 0] += 1
+        publish()
+        defer {
+            if let count = working[id], count > 1 { working[id] = count - 1 } else { working[id] = nil }
+            publish()
+        }
+        return try await body()
     }
 
     // MARK: Startup check
@@ -451,6 +487,10 @@ public actor Session {
         guard let row = rows.first(where: { $0.id == id }) else {
             return (LookupBuilder.error(scanId: "unknown", lines: ["Scan dropped"], error: "row cleared"), .failed("row cleared"))
         }
+        return await whileWorking(on: id) { await find(row, id) }
+    }
+
+    private func find(_ row: FeedRow, _ id: FeedRow.ID) async -> (Lookup, LookupOutcome) {
         guard let inventory = await ensureReady() else {
             let message = bambuddy.message ?? "Bambuddy not ready"
             updateRow(id) {
@@ -472,7 +512,12 @@ public actor Session {
         }
         // The answer of a Bambuddy the settings have since left counts for
         // nothing, least of all as a reason to create a spool there.
-        guard started == configuration else { return await find(row: id) }
+        guard started == configuration else {
+            guard let row = rows.first(where: { $0.id == id }) else {
+                return (LookupBuilder.error(scanId: "unknown", lines: ["Scan dropped"], error: "row cleared"), .failed("row cleared"))
+            }
+            return await find(row, id)
+        }
         do {
             let spool = try found.get()
             // A tag about to be created on scan stays Looking up until the
@@ -596,6 +641,10 @@ public actor Session {
 
     private func perform(_ intent: Intent, arrived: Date) async -> IntentResult {
         let id = rowID(for: intent)
+        return await whileWorking(on: id) { await perform(intent, on: id, arrived: arrived) }
+    }
+
+    private func perform(_ intent: Intent, on id: FeedRow.ID, arrived: Date) async -> IntentResult {
         let failed = IntentHandler.failureLine(intent.action)
         if intent.action == .createOnHost || intent.action == .linkOnHost {
             guard let row = rows.first(where: { $0.id == id }) else { return dropped(intent, failed) }
@@ -819,6 +868,13 @@ public actor Session {
         _ action: (IntentHandler, FeedRow) async throws -> FeedRow
     ) async throws -> FeedRow {
         guard rows.contains(where: { $0.id == id }) else { throw SessionError.rowNotFound }
+        return try await whileWorking(on: id) { try await runHostUpdate(id, under: listed, status: status, action) }
+    }
+
+    private func runHostUpdate(
+        _ id: FeedRow.ID, under listed: Int?, status: FeedRow.Status?,
+        _ action: (IntentHandler, FeedRow) async throws -> FeedRow
+    ) async throws -> FeedRow {
         guard let inventory = await ensureReady() else {
             throw SessionError.notReady(bambuddy.message ?? "Bambuddy not ready")
         }
