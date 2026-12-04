@@ -76,7 +76,8 @@ NavigationSplitView {
 // portrait: TabView (top tab bar), banner, same tiles
 // compact width: the iPhone TabView and cards
 // Spools pane: SpoolList().inspector(isPresented:) { SpoolDetail() }
-//   .inspectorColumnWidth(320); portrait and compact: .sheet instead
+//   .inspectorColumnWidth(320), in the sidebar layout only;
+//   portrait and compact: .sheet instead, and no .inspector attached
 ```
 
 Sidebar (system sidebar, ≈ 300 wide, glass on iPadOS 26):
@@ -144,6 +145,11 @@ landscape` and `Spools · portrait` frames of `FliBuddy iPad.dc.html`.
   width from the grid, so a 13" iPad shows two columns beside it. Picking
   another tile swaps the inspector's spool.
 - **Portrait (top tabs):** the detail opens in a sheet, as on the iPhone.
+  The `.inspector` is attached in the sidebar layout only: attached at a
+  compact width, even never shown, it put its container between the
+  navigation bar and the list, and the iPhone's large title and the list's
+  top inset chased each other near the top (the list rested with the title
+  collapsed or half way and shook).
 - **Compact width** (a narrow Split View or Stage Manager window): the
   iPhone's list of rows.
 - The sidebar's Spools badge counts the active spools of the last list; the

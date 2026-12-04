@@ -30,14 +30,13 @@ public struct SpoolsView: View {
             // Not `.task`: leaving the tab would cancel the load, and the
             // cancelled request would read as Bambuddy unreachable.
             .onAppear { Task { await model.refresh() } }
-            .inspector(isPresented: presented(inInspector: true)) {
+            .modifier(SpoolInspector(isAttached: layout.opensSpoolInInspector, isPresented: presented(inInspector: true)) {
                 NavigationStack {
                     if let detail = model.selectedDetail {
                         SpoolDetailView(detail: detail, close: { model.selection = nil })
                     }
                 }
-                .inspectorColumnWidth(FeedLayout.inspectorWidth)
-            }
+            })
             .sheet(isPresented: presented(inInspector: false)) {
                 if let detail = model.selectedDetail {
                     NavigationStack {
@@ -208,6 +207,30 @@ public struct SpoolsView: View {
             openSettings()
         } else {
             Task { await model.perform(action) }
+        }
+    }
+}
+
+/// The spool inspector beside the iPad sidebar, and nothing in the other
+/// layouts. Attached at a compact width, even never presented, the
+/// inspector's container sits between the navigation bar and the list:
+/// the bar's large title and the list's top inset then chase each other
+/// every frame near the top, and the list rests with the title collapsed
+/// or half way. Only the sidebar layout opens a spool in the inspector,
+/// and the sidebar and the tabs are different views (`RootView`), so the
+/// condition never flips under a live screen.
+struct SpoolInspector<Inspector: View>: ViewModifier {
+    let isAttached: Bool
+    let isPresented: Binding<Bool>
+    @ViewBuilder let inspector: () -> Inspector
+
+    func body(content: Content) -> some View {
+        if isAttached {
+            content.inspector(isPresented: isPresented) {
+                inspector().inspectorColumnWidth(FeedLayout.inspectorWidth)
+            }
+        } else {
+            content
         }
     }
 }

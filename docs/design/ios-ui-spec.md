@@ -772,6 +772,11 @@ Spools (Task 12, 2026-11-05)
   loading, which also lifts a Spoolman refusal once Bambuddy is fixed.
 - The detail's Done is the `xmark` toolbar button; the inspector carries
   the same one. The selected row stays highlighted beside the inspector.
+- The iPhone's Spools carries no `.inspector` (2026-12-04): attached, even
+  never shown, it made the navigation bar's large title and the list's top
+  inset chase each other every frame near the top, so a flick back to the
+  top rested with the title collapsed or half way and the rows shook. The
+  detail is the sheet; the inspector is the iPad sidebar's alone.
 - The demo (`-FliBuddyDemo YES`) fills the tab from its in-memory
   inventory; `-FliBuddyDemoPane spools` opens on it for screenshots.
 
