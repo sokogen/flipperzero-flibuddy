@@ -413,6 +413,9 @@ Large title `Settings`. Every change applies when it is made: pickers and
 the segmented control at once, text fields when they are committed
 (Return or leaving the field). There is no Save / Revert row. Each applied
 change also goes to the watch (see "Settings sync to the watch").
+The two connections come first, Bambuddy then the Flipper (2026-12-04);
+the new-item and weighing settings, Forget This Flipper and the links
+follow in their old order.
 
 ```swift
 Form {
@@ -422,14 +425,14 @@ Form {
     SecureField("API key")
     Button("Test connection") + trailing result
   } footer: QR footer
-  Section("New items") { Picker("Empty spool"); LabeledContent("Core weight") { TextField + "g" } }
-    footer: "Weight of everything that is not filament; 242 g = Bambu reusable spool 215 g + refill core 27 g."
-  Section("Weighing") { Picker("Type weight as", Net | Gross).pickerStyle(.segmented) }
-    footer: "Gross is the whole spool on the scale. Each row can still switch."
   Section("Flipper") {
     LabeledContent(name ?? "No Flipper paired") { symbol + state }   // "Workshop" · Bluetooth / Searching…
     Button("Scan for Flipper")
   } footer: "Bluetooth only on iPhone. The Flipper must be running FliBuddy."
+  Section("New items") { Picker("Empty spool"); LabeledContent("Core weight") { TextField + "g" } }
+    footer: "Weight of everything that is not filament; 242 g = Bambu reusable spool 215 g + refill core 27 g."
+  Section("Weighing") { Picker("Type weight as", Net | Gross).pickerStyle(.segmented) }
+    footer: "Gross is the whole spool on the scale. Each row can still switch."
   Section { Button("Forget This Flipper", role: .destructive) }      // centred
   Section { Link("Privacy Policy"); Link("Support"); ShareLink("Share Log") }
     footer: "FliBuddy 1.0 (42)"                                        // centred, from the bundle
@@ -647,6 +650,9 @@ the next section says how and why. What changed:
     version footer, no Reload catalog, `Ready · inventory OK`, the signal
     in words.
 17. Portrait only (2026-11-05).
+18. Settings order (2026-12-04): Bambuddy, then the Flipper, then New
+    items, Weighing, Forget This Flipper and the links. Forget stays in its
+    own section at the bottom, away from the Flipper rows.
 
 ## Implemented differently (2026-10-27, updated 2026-11-05)
 

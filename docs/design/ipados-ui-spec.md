@@ -202,12 +202,14 @@ presented as form sheets. Two differences on the iPad page:
 ## Settings
 
 The iPhone form in the detail column (landscape) or the Settings tab
-(portrait), title `Settings`, applies on change. The page shows the QR
-footer `Scan the QR code Bambuddy shows when you create an API key.`, the
-test result `Ready · inventory OK`, the Flipper rows (`Workshop`, state,
-`Scan for Flipper`) with the footer `The Flipper must be running
-FliBuddy.` (no `Bluetooth only on iPhone`), then **Forget This Flipper** in
-a section of its own, centred, and the version footer `FliBuddy 1.0 (42)`.
+(portrait), title `Settings`, applies on change, in the iPhone's order:
+Bambuddy, the Flipper, New items, Weighing (2026-12-04). The page shows the
+QR footer `Scan the QR code Bambuddy shows when you create an API key.`,
+the test result `Ready · inventory OK`, the Flipper rows (`Workshop`,
+state, `Scan for Flipper`) right under it with the footer `The Flipper
+must be running FliBuddy.` (no `Bluetooth only on iPhone`), and at the end
+**Forget This Flipper** in a section of its own, centred, and the version
+footer `FliBuddy 1.0 (42)`.
 Without a camera the iPhone's no-camera footer applies.
 
 ## Differences from what ships

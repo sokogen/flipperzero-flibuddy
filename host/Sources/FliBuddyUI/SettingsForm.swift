@@ -92,6 +92,31 @@ public struct SettingsForm: View {
                 let footer = SettingsViewModel.qrFooter(camera: camera, status: model.qrStatus)
                 Text(footer.text).foregroundStyle(footer.tint == .gray ? .secondary : footer.tint.color)
             }
+            // The two connections first, Bambuddy then the Flipper.
+            Section {
+                LabeledContent {
+                    resultLine(model.flipperRowState)
+                } label: {
+                    Text(model.flipperRowTitle)
+                }
+                Button(model.isScanning ? "Stop scanning" : "Scan for Flipper") {
+                    if model.isScanning { model.stopScanning() } else { model.scanForFlippers() }
+                }
+                if let problem = model.scanProblem {
+                    Text(problem).foregroundStyle(.red)
+                }
+                discoveredFlippers
+            } header: {
+                Text("Flipper")
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(SettingsViewModel.flipperFooter(isPad: UIDevice.current.userInterfaceIdiom == .pad))
+                    // Only on an iPhone with a paired watch.
+                    if let watch = model.watchSyncText {
+                        Text(watch)
+                    }
+                }
+            }
             Section {
                 catalogPicker
                 LabeledContent("Core weight") {
@@ -122,30 +147,6 @@ public struct SettingsForm: View {
                 Text("Weighing")
             } footer: {
                 Text("Gross is the whole spool on the scale. Each row can still switch.")
-            }
-            Section {
-                LabeledContent {
-                    resultLine(model.flipperRowState)
-                } label: {
-                    Text(model.flipperRowTitle)
-                }
-                Button(model.isScanning ? "Stop scanning" : "Scan for Flipper") {
-                    if model.isScanning { model.stopScanning() } else { model.scanForFlippers() }
-                }
-                if let problem = model.scanProblem {
-                    Text(problem).foregroundStyle(.red)
-                }
-                discoveredFlippers
-            } header: {
-                Text("Flipper")
-            } footer: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(SettingsViewModel.flipperFooter(isPad: UIDevice.current.userInterfaceIdiom == .pad))
-                    // Only on an iPhone with a paired watch.
-                    if let watch = model.watchSyncText {
-                        Text(watch)
-                    }
-                }
             }
             if let error = model.saveError {
                 Section {
@@ -222,6 +223,34 @@ public struct SettingsForm: View {
                     resultLine(model.connectionResult)
                 }
             }
+            // The two connections first, Bambuddy then the Flipper.
+            Section("Flipper") {
+                if model.availableTransports.count > 1 {
+                    Picker("Connection", selection: $model.transport) {
+                        ForEach(model.availableTransports, id: \.self) { kind in
+                            Text(kind.title).tag(kind)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                if model.transport == .usb, model.showsUSB {
+                    Picker("Port", selection: $model.port) {
+                        Text("Automatic").tag(String?.none)
+                        ForEach(model.ports, id: \.self) { port in
+                            Text(port).tag(String?.some(port))
+                        }
+                    }
+                    Button("Refresh ports") { model.refreshPorts() }
+                } else {
+                    bluetooth
+                }
+                HStack {
+                    Text(model.connectionLine).foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Forget", role: .destructive) { model.forget() }
+                        .disabled(!model.canForget)
+                }
+            }
             Section {
                 catalogPicker
                 LabeledContent("Core weight") {
@@ -251,33 +280,6 @@ public struct SettingsForm: View {
                 Text("Weighing")
             } footer: {
                 Text("Gross is the whole spool on the scale. Each row can still switch.")
-            }
-            Section("Flipper") {
-                if model.availableTransports.count > 1 {
-                    Picker("Connection", selection: $model.transport) {
-                        ForEach(model.availableTransports, id: \.self) { kind in
-                            Text(kind.title).tag(kind)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                }
-                if model.transport == .usb, model.showsUSB {
-                    Picker("Port", selection: $model.port) {
-                        Text("Automatic").tag(String?.none)
-                        ForEach(model.ports, id: \.self) { port in
-                            Text(port).tag(String?.some(port))
-                        }
-                    }
-                    Button("Refresh ports") { model.refreshPorts() }
-                } else {
-                    bluetooth
-                }
-                HStack {
-                    Text(model.connectionLine).foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Forget", role: .destructive) { model.forget() }
-                        .disabled(!model.canForget)
-                }
             }
             Section {
                 if let error = model.saveError {

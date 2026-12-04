@@ -277,19 +277,22 @@ of "Link". Buttons Cancel · Link/Move link (disabled without a pick).
 The design (2026-11-05) draws four sections that apply on change, with no
 Save row, and the version footer `FliBuddy 1.0 (42)` under them; the app
 keeps the save row below (see "Implemented differently").
+The connections come first, Bambuddy then the Flipper, as on the iPhone
+and iPad (2026-12-04); the save row stays last, since it commits the whole
+form. Forget stays on the Flipper's connection line, as before.
 
 ```swift
 Form {
   Section("Bambuddy") { TextField("Server URL"); SecureField("API key")
     Button("Test connection") + result line }
-  Section("New items") { Picker("Empty spool"); TextField("Core weight") + "g" }
-    footer: "Weight of everything that is not filament; 242 g = Bambu reusable spool 215 g + refill core 27 g."
-  Section("Weighing") { Picker("I type the weight as", Net | Gross).pickerStyle(.segmented) }
-    footer: "Gross is the whole spool on the scale. Each row can still switch."
   Section("Flipper") { Picker("Connection", USB | Bluetooth)
     USB: Picker("Port", ports)      Bluetooth: LabeledContent("Flipper", name | "Searching…") + Button("Scan for Flipper")
     connection line: "Connected over USB" / "Connected over Bluetooth" / "No Flipper paired"
     Button("Forget", role: .destructive) }
+  Section("New items") { Picker("Empty spool"); TextField("Core weight") + "g" }
+    footer: "Weight of everything that is not filament; 242 g = Bambu reusable spool 215 g + refill core 27 g."
+  Section("Weighing") { Picker("I type the weight as", Net | Gross).pickerStyle(.segmented) }
+    footer: "Gross is the whole spool on the scale. Each row can still switch."
   Section { HStack { Text(dirty ? "Unsaved changes" : "All changes saved").secondary; Spacer(); Button("Revert"); Button("Save").keyboardShortcut(.defaultAction) } }
 }.formStyle(.grouped)
 ```

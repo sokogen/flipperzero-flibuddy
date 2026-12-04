@@ -246,13 +246,13 @@ Settings { SettingsForm()
   Section("Bambuddy") { TextField URL
     SecureField API key
     Button("Test connection") + result }
+  Section("Flipper") { Picker transport
+    Picker port | Button("Scan…")
+    Button("Forget", role: .destructive) }
   Section("New items") { Picker spool
     TextField core weight } footer: {…}
   Section("Weighing") { Picker
     .pickerStyle(.segmented) }
-  Section("Flipper") { Picker transport
-    Picker port | Button("Scan…")
-    Button("Forget", role: .destructive) }
 }.formStyle(.grouped)
 // applies on change; no Save</pre>
   </div>
@@ -283,29 +283,6 @@ Settings { SettingsForm()
                 </div>
               </div>
               <div style="display:flex;flex-direction:column;gap:6px">
-                <span style="font-size:13px;font-weight:700;padding:0 4px">New items</span>
-                <div style="border-radius:10px;background:var(--fb-formbox);box-shadow:0 0 0 .5px var(--fb-sep)">
-                  <div style="display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px;box-shadow:inset 0 -.5px 0 var(--fb-sep)"><span style="flex:1">Empty spool</span>
-                    <div style="position:relative;display:flex;align-items:center;gap:6px;height:24px;padding:0 6px 0 10px;border-radius:6px;background:var(--fb-field);box-shadow:0 0 0 .5px var(--fb-fieldb),0 .5px 1.5px rgba(0,0,0,.08)"><span>{{ s.spool }}</span><i class="ph ph-caret-up-down" style="font-size:12px;color:var(--fb-l2)"></i>
-                      <select value="{{ s.spool }}" onChange="{{ s.onSpool }}" aria-label="Empty spool" style="position:absolute;inset:0;opacity:0"><option>Bambu reusable spool + refill core</option><option>Bambu cardboard spool</option><option>Generic 1 kg plastic spool</option><option>Custom</option></select></div>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px"><span style="flex:1">Core weight</span><input value="{{ s.core }}" onChange="{{ s.onCore }}" aria-label="Core weight, grams" style="width:70px;height:24px;box-sizing:border-box;border:0;outline:none;border-radius:6px;padding:0 8px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--fb-l1);background:var(--fb-field);box-shadow:0 0 0 .5px var(--fb-fieldb)"><span style="color:var(--fb-l2)">g</span></div>
-                </div>
-                <span style="font-size:11px;line-height:15px;color:var(--fb-l2);padding:0 4px">Weight of everything that is not filament; 242 g = Bambu reusable spool 215 g + refill core 27 g.</span>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:6px">
-                <span style="font-size:13px;font-weight:700;padding:0 4px">Weighing</span>
-                <div style="border-radius:10px;background:var(--fb-formbox);box-shadow:0 0 0 .5px var(--fb-sep)">
-                  <div style="display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px"><span style="flex:1">I type the weight as</span>
-                    <div style="display:flex;height:24px;padding:2px;box-sizing:border-box;border-radius:{{ s.segR }};background:var(--fb-fill)">
-                      <button onClick="{{ s.setNet }}" style="border:0;padding:0 14px;border-radius:{{ s.segRi }};font-size:12.5px;font-weight:500;color:var(--fb-l1);background:{{ s.netBg }};box-shadow:{{ s.netSh }};cursor:default">Net</button>
-                      <button onClick="{{ s.setGross }}" style="border:0;padding:0 14px;border-radius:{{ s.segRi }};font-size:12.5px;font-weight:500;color:var(--fb-l1);background:{{ s.grossBg }};box-shadow:{{ s.grossSh }};cursor:default">Gross</button>
-                    </div>
-                  </div>
-                </div>
-                <span style="font-size:11px;line-height:15px;color:var(--fb-l2);padding:0 4px">Gross is the whole spool on the scale. Each row can still switch.</span>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:6px">
                 <span style="font-size:13px;font-weight:700;padding:0 4px">Flipper</span>
                 <div style="border-radius:10px;background:var(--fb-formbox);box-shadow:0 0 0 .5px var(--fb-sep)">
                   <div style="display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;box-shadow:inset 0 -.5px 0 var(--fb-sep)"><span style="flex:1">Connection</span>
@@ -329,6 +306,29 @@ Settings { SettingsForm()
                   </sc-if>
                   <div style="display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px"><span style="flex:1;display:flex;align-items:center;gap:6px"><i class="{{ s.connIcon }}" style="font-size:14px;color:var(--fb-green)"></i>{{ s.connText }}</span><button onClick="{{ s.onForget }}" style="height:24px;padding:0 12px;border:0;border-radius:{{ s.btnR }};background:var(--fb-fill2);color:var(--fb-red);font-size:13px;cursor:default">Forget</button></div>
                 </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:13px;font-weight:700;padding:0 4px">New items</span>
+                <div style="border-radius:10px;background:var(--fb-formbox);box-shadow:0 0 0 .5px var(--fb-sep)">
+                  <div style="display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px;box-shadow:inset 0 -.5px 0 var(--fb-sep)"><span style="flex:1">Empty spool</span>
+                    <div style="position:relative;display:flex;align-items:center;gap:6px;height:24px;padding:0 6px 0 10px;border-radius:6px;background:var(--fb-field);box-shadow:0 0 0 .5px var(--fb-fieldb),0 .5px 1.5px rgba(0,0,0,.08)"><span>{{ s.spool }}</span><i class="ph ph-caret-up-down" style="font-size:12px;color:var(--fb-l2)"></i>
+                      <select value="{{ s.spool }}" onChange="{{ s.onSpool }}" aria-label="Empty spool" style="position:absolute;inset:0;opacity:0"><option>Bambu reusable spool + refill core</option><option>Bambu cardboard spool</option><option>Generic 1 kg plastic spool</option><option>Custom</option></select></div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px"><span style="flex:1">Core weight</span><input value="{{ s.core }}" onChange="{{ s.onCore }}" aria-label="Core weight, grams" style="width:70px;height:24px;box-sizing:border-box;border:0;outline:none;border-radius:6px;padding:0 8px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--fb-l1);background:var(--fb-field);box-shadow:0 0 0 .5px var(--fb-fieldb)"><span style="color:var(--fb-l2)">g</span></div>
+                </div>
+                <span style="font-size:11px;line-height:15px;color:var(--fb-l2);padding:0 4px">Weight of everything that is not filament; 242 g = Bambu reusable spool 215 g + refill core 27 g.</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:13px;font-weight:700;padding:0 4px">Weighing</span>
+                <div style="border-radius:10px;background:var(--fb-formbox);box-shadow:0 0 0 .5px var(--fb-sep)">
+                  <div style="display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px"><span style="flex:1">I type the weight as</span>
+                    <div style="display:flex;height:24px;padding:2px;box-sizing:border-box;border-radius:{{ s.segR }};background:var(--fb-fill)">
+                      <button onClick="{{ s.setNet }}" style="border:0;padding:0 14px;border-radius:{{ s.segRi }};font-size:12.5px;font-weight:500;color:var(--fb-l1);background:{{ s.netBg }};box-shadow:{{ s.netSh }};cursor:default">Net</button>
+                      <button onClick="{{ s.setGross }}" style="border:0;padding:0 14px;border-radius:{{ s.segRi }};font-size:12.5px;font-weight:500;color:var(--fb-l1);background:{{ s.grossBg }};box-shadow:{{ s.grossSh }};cursor:default">Gross</button>
+                    </div>
+                  </div>
+                </div>
+                <span style="font-size:11px;line-height:15px;color:var(--fb-l2);padding:0 4px">Gross is the whole spool on the scale. Each row can still switch.</span>
               </div>
               <span style="text-align:center;font-size:11px;color:var(--fb-l3)">FliBuddy 1.0 (42)</span>
             </div>
