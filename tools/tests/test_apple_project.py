@@ -315,3 +315,6 @@ def test_the_store_screenshot_script_covers_the_required_devices():
     used = set(re.findall(r"-FliBuddyDemo\w*", script))
     assert "-FliBuddyDemoSet" in used
     assert used <= known, used - known
+    # The same for the demo sets: an unknown one silently plays the default feed.
+    for name in re.findall(r"-FliBuddyDemoSet (\w+)", script):
+        assert f'value("-FliBuddyDemoSet") == "{name}"' in demo, name

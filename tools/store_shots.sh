@@ -28,14 +28,18 @@ done
 # The store feed (no blank NTAG row); "none" keeps the keyboard down.
 store="-FliBuddyDemoSet store"
 unfocused="$store -FliBuddyDemoFocus none"
+# The same feed with the spool of flipper/screenshots saved on top.
+flipper="-FliBuddyDemoSet flipper -FliBuddyDemoFocus none"
 # A brand search fills the screen, so the list footer stays below it.
 search=bambu
 
-# iPhone: the focused weight entry, the feed in light and dark, Spools with a
-# search and the Link sheet. tools/store_art frames these (and the watch
-# shots) into the App Store images.
+# iPhone: the Flipper's spool on top of the feed, the focused weight entry,
+# the feed in light and dark, Spools with a search and the Link sheet.
+# tools/store_art frames these (and the watch shots) into the App Store
+# images.
 
 {
+"$shot" -a light "$phone" "$out/iphone-flipper-light.png" $flipper
 "$shot" -a light "$phone" "$out/iphone-weight-light.png" $store
 "$shot" -a light "$phone" "$out/iphone-feed-light.png" $unfocused
 "$shot" -a dark "$phone" "$out/iphone-feed-dark.png" $unfocused
@@ -43,6 +47,7 @@ search=bambu
 "$shot" -a light "$phone" "$out/iphone-link-light.png" $unfocused -FliBuddyDemoSheet link
 
 # iPad (portrait: simctl cannot rotate)
+"$shot" -a light "$pad" "$out/ipad-flipper-light.png" $flipper
 "$shot" -a light "$pad" "$out/ipad-feed-light.png" $unfocused
 "$shot" -a light "$pad" "$out/ipad-spools-light.png" $store -FliBuddyDemoPane spools
 "$shot" -a light "$pad" "$out/ipad-link-light.png" $unfocused -FliBuddyDemoSheet link
