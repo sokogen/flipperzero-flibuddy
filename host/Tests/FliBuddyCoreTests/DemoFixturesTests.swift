@@ -124,6 +124,8 @@ struct DemoFixturesTests {
         )
         #expect(options.storeSet && options.unfocused && options.opensLinkSheet && options.fillsFromQR)
         #expect(options.search == "pla")
+        #expect(!options.opensNewestOnWatch)
+        #expect(DemoFixtures.requestedOptions(demo + ["-FliBuddyDemoFocus", "newest"]).opensNewestOnWatch)
         #expect(DemoFixtures.requestedOptions(["FliBuddy", "-FliBuddyDemoSet", "store"]) == DemoFixtures.Options())
     }
 

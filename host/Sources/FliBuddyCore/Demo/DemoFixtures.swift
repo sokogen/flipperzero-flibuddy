@@ -76,12 +76,14 @@ public enum DemoFixtures {
     /// (`tools/store_shots.sh`), all in the demo only:
     /// `-FliBuddyDemoSet store` plays a feed without the blank NTAG row,
     /// `-FliBuddyDemoFocus none` keeps the keyboard down (no row focused),
+    /// `-FliBuddyDemoFocus newest` opens the newest waiting row on the watch,
     /// `-FliBuddyDemoSheet link` opens Link to existing on the first row that
     /// offers it, `-FliBuddyDemoSearch pla` types into the Spools search and
     /// `-FliBuddyDemoQR YES` fills Settings from a Bambuddy QR payload.
     public struct Options: Equatable, Sendable {
         public var storeSet = false
         public var unfocused = false
+        public var opensNewestOnWatch = false
         public var opensLinkSheet = false
         public var search: String?
         public var fillsFromQR = false
@@ -98,6 +100,7 @@ public enum DemoFixtures {
         }
         options.storeSet = value("-FliBuddyDemoSet") == "store"
         options.unfocused = value("-FliBuddyDemoFocus") == "none"
+        options.opensNewestOnWatch = value("-FliBuddyDemoFocus") == "newest"
         options.opensLinkSheet = value("-FliBuddyDemoSheet") == "link"
         options.search = value("-FliBuddyDemoSearch")
         options.fillsFromQR = ["yes", "1", "true"].contains(value("-FliBuddyDemoQR")?.lowercased() ?? "")
@@ -435,6 +438,7 @@ public enum DemoFixtures {
         )
         player.session = host.session
         host.feed.startsUnfocused = options.unfocused
+        host.feed.opensNewestWaitingRow = options.opensNewestOnWatch
         host.feed.opensLinkOnFirstUnknown = options.opensLinkSheet
         if let search = options.search { host.spools.query = search }
         if options.fillsFromQR {

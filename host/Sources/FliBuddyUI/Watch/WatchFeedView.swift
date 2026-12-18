@@ -18,7 +18,7 @@ public struct WatchRootView: View {
         // Rows already waiting do not count as started.
         var navigation = WatchNavigation(host.feed.items)
         // The demo's `-FliBuddyDemoFocus none`: stay on the feed.
-        navigation.opensWaitingRows = !host.feed.startsUnfocused
+        navigation.opensWaitingRows = !host.feed.startsUnfocused && !host.feed.opensNewestWaitingRow
         _navigation = ViewState(initialValue: navigation)
     }
 
@@ -51,7 +51,13 @@ public struct WatchRootView: View {
                 }
             }
         }
-        .onChange(of: feed.items) { _, items in navigation.update(items) }
+        .onChange(of: feed.items) { _, items in
+            navigation.update(items)
+            // The demo's `-FliBuddyDemoFocus newest`.
+            if feed.opensNewestWaitingRow, let newest = items.first, newest.isWaiting {
+                navigation.open(newest.id)
+            }
+        }
         .onChange(of: feed.haptic) { _, haptic in
             switch haptic?.kind {
             case .success: WKInterfaceDevice.current().play(.success)
