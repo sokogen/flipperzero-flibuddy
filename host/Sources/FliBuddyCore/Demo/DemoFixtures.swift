@@ -366,9 +366,15 @@ public enum DemoFixtures {
 
     /// The store screenshots' feed, oldest first: no blank NTAG, nothing the
     /// Flipper hands to the host. Newest first: Bambu Green waiting for a
-    /// weight, PLA Pure not in Bambuddy (New, Link), PLA Silk+ added on scan
-    /// and Pumpkin Orange saved by the Flipper.
+    /// weight, PLA Pure not in Bambuddy (New, Link), Pumpkin Orange saved by
+    /// the Flipper, PLA Silk+ added on scan, Jade White saved by the Flipper
+    /// and PLA Matte marked empty. The last two fill the screen, so the
+    /// Clear feed row at the end of the list stays below it on an iPhone.
     static let storeScript: [Step] = [
+        scan(20, "demo-0920", charcoal.dump),
+        intent("demo-0920", .empty, charcoal.dump),
+        scan(22, "demo-0922", jadeWhite.dump),
+        intent("demo-0922", .weigh, jadeWhite.dump, grams: 1102, mode: .gross),
         scan(27, "demo-0927", silkGold.dump, autosave: true),
         scan(30, "demo-0930", pumpkinOrange.dump),
         intent("demo-0930", .weigh, pumpkinOrange.dump, grams: 257, mode: .gross),

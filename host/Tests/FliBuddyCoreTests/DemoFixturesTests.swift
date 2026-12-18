@@ -133,7 +133,7 @@ struct DemoFixturesTests {
         let session = Session(settings: DemoFixtures.settings, inventory: inventory, now: clock.now)
         await DemoFixtures.play(on: session, clock: clock, script: DemoFixtures.storeScript)
         let rows = await session.rows
-        #expect(rows.count == 4)
+        #expect(rows.count == 6)
         #expect(!rows.contains { $0.tag.uid == DemoFixtures.blankUid })
         #expect(rows.last?.tag.uid == "91B4E7C2")
     }
