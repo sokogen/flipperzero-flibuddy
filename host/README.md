@@ -452,8 +452,18 @@ uploads nothing. The release log level is `info`.
 `tools/store_shots.sh [dir]` captures the App Store screenshots (iPhone 18
 Pro Max 1320x2868, iPad Pro 13-inch 2064x2752 in portrait, Apple Watch
 Series 12 46 mm 416x496) with `sim_shot.sh` into `host/Apple/.build/store-shots`
-after `make apple-project apple-build`. The watch simulator keeps its own
-clock, so the watch shot does not show 9:41.
+after `make apple-project apple-build`. watchOS simulators have no status
+bar override, so `sim_shot.sh` moves the watch simulator to the time zone
+where it is nine o'clock: the watch clock reads 9 and the real minutes.
+`make store-art` frames them into the product page images
+(`tools/store_art`, see `tools/README.md`).
+
+The store set uses hidden demo arguments: `-FliBuddyDemoSet store` (a feed
+without the blank NTAG row and long enough to keep Clear feed off an
+iPhone screen), `-FliBuddyDemoFocus none` (no row focused, the keyboard
+down), `-FliBuddyDemoFocus newest` (the watch opens the newest row waiting
+for a weight), `-FliBuddyDemoSheet link`, `-FliBuddyDemoSearch <text>` and
+`-FliBuddyDemoQR YES` (`DemoFixtures.Options`).
 
 ### `@ViewState` instead of `@State`
 

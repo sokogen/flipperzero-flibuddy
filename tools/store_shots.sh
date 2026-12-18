@@ -28,22 +28,27 @@ done
 # The store feed (no blank NTAG row); "none" keeps the keyboard down.
 store="-FliBuddyDemoSet store"
 unfocused="$store -FliBuddyDemoFocus none"
+# A brand search fills the screen, so the list footer stays below it.
+search=bambu
 
-# iPhone: the focused weight entry, then the mixed feed, Spools with a
-# search, the Link sheet and Settings filled from a QR code.
+# iPhone: the focused weight entry, the feed in light and dark, Spools with a
+# search and the Link sheet. tools/store_art frames these (and the watch
+# shots) into the App Store images.
 
 {
-"$shot" -a light "$phone" "$out/iphone-1-weight-light.png" $store
-"$shot" -a dark "$phone" "$out/iphone-2-feed-dark.png" $unfocused
-"$shot" -a light "$phone" "$out/iphone-3-spools-search-light.png" -FliBuddyDemoPane spools -FliBuddyDemoSearch pla
-"$shot" -a light "$phone" "$out/iphone-4-link-sheet-light.png" $unfocused -FliBuddyDemoSheet link
-"$shot" -a light "$phone" "$out/iphone-5-settings-qr-light.png" -FliBuddyDemoPane settings -FliBuddyDemoQR YES
+"$shot" -a light "$phone" "$out/iphone-weight-light.png" $store
+"$shot" -a light "$phone" "$out/iphone-feed-light.png" $unfocused
+"$shot" -a dark "$phone" "$out/iphone-feed-dark.png" $unfocused
+"$shot" -a light "$phone" "$out/iphone-spools-search-light.png" $store -FliBuddyDemoPane spools -FliBuddyDemoSearch "$search"
+"$shot" -a light "$phone" "$out/iphone-link-light.png" $unfocused -FliBuddyDemoSheet link
 
 # iPad (portrait: simctl cannot rotate)
-"$shot" -a light "$pad" "$out/ipad-1-feed-light.png" $unfocused
-"$shot" -a light "$pad" "$out/ipad-2-spools-light.png" -FliBuddyDemoPane spools
-"$shot" -a dark "$pad" "$out/ipad-3-feed-dark.png" $unfocused
+"$shot" -a light "$pad" "$out/ipad-feed-light.png" $unfocused
+"$shot" -a light "$pad" "$out/ipad-spools-light.png" $store -FliBuddyDemoPane spools
+"$shot" -a light "$pad" "$out/ipad-link-light.png" $unfocused -FliBuddyDemoSheet link
+"$shot" -a dark "$pad" "$out/ipad-feed-dark.png" $unfocused
 
-# Apple Watch
-"$shot" "$watch" "$out/watch-1-feed.png" $unfocused
+# Apple Watch: the newest scan's weight entry, then the feed
+"$shot" -w 6 "$watch" "$out/watch-weight.png" $store -FliBuddyDemoFocus newest
+"$shot" "$watch" "$out/watch-feed.png" $unfocused
 }
