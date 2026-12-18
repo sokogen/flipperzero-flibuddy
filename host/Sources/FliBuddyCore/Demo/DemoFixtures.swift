@@ -75,6 +75,8 @@ public enum DemoFixtures {
     /// More hidden arguments for the App Store screenshots
     /// (`tools/store_shots.sh`), all in the demo only:
     /// `-FliBuddyDemoSet store` plays a feed without the blank NTAG row,
+    /// `-FliBuddyDemoSet flipper` the same feed with the spool of the Flipper
+    /// screenshots (`flipper/screenshots`) saved on top,
     /// `-FliBuddyDemoFocus none` keeps the keyboard down (no row focused),
     /// `-FliBuddyDemoFocus newest` opens the newest waiting row on the watch,
     /// `-FliBuddyDemoSheet link` opens Link to existing on the first row that
@@ -82,6 +84,7 @@ public enum DemoFixtures {
     /// `-FliBuddyDemoQR YES` fills Settings from a Bambuddy QR payload.
     public struct Options: Equatable, Sendable {
         public var storeSet = false
+        public var flipperSet = false
         public var unfocused = false
         public var opensNewestOnWatch = false
         public var opensLinkSheet = false
@@ -99,6 +102,7 @@ public enum DemoFixtures {
             return arguments[index + 1]
         }
         options.storeSet = value("-FliBuddyDemoSet") == "store"
+        options.flipperSet = value("-FliBuddyDemoSet") == "flipper"
         options.unfocused = value("-FliBuddyDemoFocus") == "none"
         options.opensNewestOnWatch = value("-FliBuddyDemoFocus") == "newest"
         options.opensLinkSheet = value("-FliBuddyDemoSheet") == "link"
@@ -207,6 +211,12 @@ public enum DemoFixtures {
     static let petgWhite = BambuSpec(
         uid: "D40E19A7", materialId: "GFG02", variantId: "G02-W0", material: "PETG", detailedType: "PETG HF",
         rgba: "FFFFFFFF"
+    )
+    /// The spool of the Flipper screenshots in `flipper/screenshots`
+    /// (Bambuddy #45, 761 g left of 1000), in the `flipper` set only.
+    static let darkBrown = BambuSpec(
+        uid: "62D8A51C", materialId: "GFA01", variantId: "A01-N2", material: "PLA", detailedType: "PLA Matte",
+        rgba: "7D6556FF"
     )
     static let blankUid = "04A2C93B1F5E80"
 
@@ -318,9 +328,13 @@ public enum DemoFixtures {
         ),
     ]
 
+    /// The `flipper` set's Bambuddy: the twelve spools and Dark Brown, as
+    /// the Flipper screenshots show it before the weight is saved.
+    static let flipperSpools = spools + [spool(45, darkBrown, left: 761, updated: updated(5 * day + 20))]
+
     /// Bambuddy's names for the demo colours.
     public static let colorMap: ColorMap = {
-        let tags = [bambuGreen, pumpkinOrange, jadeWhite, charcoal, petgBlack, pureBlue, silkGold, petgWhite]
+        let tags = [bambuGreen, pumpkinOrange, jadeWhite, charcoal, petgBlack, pureBlue, silkGold, petgWhite, darkBrown]
         var byMaterial: [String: String] = [:]
         for tag in tags {
             guard let name = tag.parsed.bambuColor?.name else { continue }
@@ -385,6 +399,14 @@ public enum DemoFixtures {
         scan(41, "demo-0941", bambuGreen.dump),
     ]
 
+    /// The App Store image of the Flipper screenshots: the store feed, then
+    /// Dark Brown scanned and weighed on the Flipper (1003 g gross, 761 g
+    /// net with the 242 g core), as `3_weight.png` and `4_saved.png` show.
+    static let flipperScript: [Step] = storeScript + [
+        scan(41, "demo-0941b", darkBrown.dump),
+        intent("demo-0941b", .weigh, darkBrown.dump, grams: 1003, mode: .gross),
+    ]
+
     /// Plays `script` into `session` one line at a time, as the Flipper
     /// would, moving `clock` before each scan.
     static func play(on session: Session, clock: DemoClock, script: [Step] = script) async {
@@ -414,8 +436,9 @@ public enum DemoFixtures {
             Log.error(.settings, "demo: settings not saved: \(Session.describe(error))")
         }
         let clock = DemoClock()
-        let inventory = DemoInventory(now: clock.now)
-        let player = DemoPlayer(clock: clock, script: options.storeSet ? storeScript : script)
+        let inventory = DemoInventory(spools: options.flipperSet ? flipperSpools : spools, now: clock.now)
+        let feed = options.flipperSet ? flipperScript : options.storeSet ? storeScript : script
+        let player = DemoPlayer(clock: clock, script: feed)
         // Settings without a server make no Bambuddy, as the real factory.
         let makeInventory: @Sendable (Settings) throws -> any SpoolInventory = { settings in
             _ = try settings.makeClient()

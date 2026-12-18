@@ -126,6 +126,7 @@ struct DemoFixturesTests {
         #expect(options.search == "pla")
         #expect(!options.opensNewestOnWatch)
         #expect(DemoFixtures.requestedOptions(demo + ["-FliBuddyDemoFocus", "newest"]).opensNewestOnWatch)
+        #expect(DemoFixtures.requestedOptions(demo + ["-FliBuddyDemoSet", "flipper"]).flipperSet)
         #expect(DemoFixtures.requestedOptions(["FliBuddy", "-FliBuddyDemoSet", "store"]) == DemoFixtures.Options())
     }
 
@@ -138,6 +139,22 @@ struct DemoFixturesTests {
         #expect(rows.count == 6)
         #expect(!rows.contains { $0.tag.uid == DemoFixtures.blankUid })
         #expect(rows.last?.tag.uid == "91B4E7C2")
+    }
+
+    /// The first App Store image puts the Flipper screenshots next to the
+    /// phone: its newest row must be their spool with their numbers.
+    @Test func theFlipperFeedEndsWithTheSpoolOfTheFlipperScreenshots() async throws {
+        let clock = DemoClock()
+        let inventory = DemoInventory(spools: DemoFixtures.flipperSpools, now: clock.now)
+        let session = Session(settings: DemoFixtures.settings, inventory: inventory, now: clock.now)
+        await DemoFixtures.play(on: session, clock: clock, script: DemoFixtures.flipperScript)
+        let rows = await session.rows
+        #expect(rows.count == 7)
+        let newest = try #require(rows.last)
+        #expect(newest.tag.uid == DemoFixtures.darkBrown.uid)
+        #expect(newest.tag.bambuColor?.name == "Dark Brown")
+        let spool = try #require(inventory.spools.first { $0.id == 45 })
+        #expect(spool.remaining == 761 && spool.labelWeight == 1000 && spool.subtype == "Matte")
     }
 
     @Test func theQRArgumentFillsEachNewSettingsModel() {
