@@ -5,7 +5,7 @@
 .PHONY: test test-flipper test-host test-tools
 .PHONY: lint lint-flipper lint-host lint-tools
 .PHONY: coverage coverage-host coverage-tools
-.PHONY: apple-project apple-build apple-archive icons
+.PHONY: apple-project apple-build apple-archive icons store-art
 .DEFAULT_GOAL := test
 
 test: test-flipper test-host test-tools
@@ -81,3 +81,9 @@ apple-archive:
 # needs rsvg-convert (brew install librsvg). The PNGs are committed.
 icons:
 	cd tools && uv run python -m fixtures.make_app_icons
+
+# The App Store images (host/Apple/.build/store-art): fresh simulator
+# screenshots of the demo, framed and captioned by tools/store_art with
+# headless Google Chrome. Needs the simulators of tools/store_shots.sh.
+store-art: apple-build
+	cd tools && uv run python -m store_art --capture

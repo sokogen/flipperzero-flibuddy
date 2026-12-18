@@ -61,6 +61,31 @@ apple-build`; run it without arguments for its usage. `store_shots.sh [dir]`
 takes the App Store set with it. Both are described in "Demo mode and
 simulator screenshots" and "App Store packaging" of `host/README.md`.
 
+## App Store images
+
+`store_art/` turns the raw screenshots of `store_shots.sh` into the App
+Store product page images, in `host/Apple/.build/store-art` (git-ignored):
+
+```
+make store-art                       # apple-build, fresh screenshots, images
+uv run python -m store_art           # images from the screenshots already taken
+uv run python -m store_art --capture # take the screenshots first
+uv run python -m store_art --only iphone-1-weigh ipad-2-spools
+```
+
+`scenes.py` lists the images in App Store order: the raw screenshot, the
+headline and subhead, light or dark, the centre of the background rings
+and, on the iPad, an enlarged card of the screen (a crop in screenshot
+pixels; check it when the iPad feed or Spools layout changes).
+`style.css` draws the device frames (iPhone 6.9", iPad Pro 13", Apple
+Watch 46 mm) and the background from the app icon's colours; `render.py`
+writes one HTML page per image and screenshots it with headless Google
+Chrome at the canvas size times the device scale factor, so the PNGs are
+exactly 1320x2868 (iPhone) and 2064x2752 (iPad). The Apple Watch images are
+the raw captures (416x496), without captions. Every PNG is flattened to RGB
+with an sRGB profile and its size is checked; `preview.html` shows the set
+at App Store thumbnail and full size with the captions.
+
 ## Dev bridge
 
 `bridge/` connects the Flipper app to Bambuddy over USB serial, for the
