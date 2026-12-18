@@ -5,9 +5,19 @@ The output file names sort in App Store order. Headlines are 2 to 5 words,
 sentence case; a subhead is one line. Nothing here may claim what the app
 does not do: the Flipper reads the tag, the app looks it up in the owner's
 Bambuddy and saves what the owner types in from a scale.
+
+Scanning needs a Flipper Zero; without one the app only browses the
+Bambuddy inventory. So the first image of each set shows a Flipper screen
+next to the device and says what the app needs (`REQUIRES`, small at the
+bottom), and the Spools images say they work without a Flipper. A Flipper
+screen shows the same spool, with the same numbers, as the device next to
+it (the `flipper` demo set plays the spool of `flipper/screenshots`).
 """
 
 from dataclasses import dataclass
+
+# What the app needs, on the first image of each set.
+REQUIRES = "Requires Flipper Zero with the free FliBuddy app and a Bambuddy server."
 
 
 @dataclass(frozen=True)
@@ -30,6 +40,23 @@ class Callout:
 
 
 @dataclass(frozen=True)
+class Lcd:
+    """A Flipper Zero screen over the canvas: a qFlipper export of the
+    FliBuddy Flipper app (`flipper/screenshots`, 128x64 Flipper pixels saved
+    at 4x) in a plain graphite bezel. `factor` is canvas pixels per Flipper
+    pixel, nearest neighbour, never smoothed; `left` and `top` place the
+    bezel in canvas CSS pixels. Only the screen: never the Flipper's body,
+    buttons, dolphin, logo or any other Flipper Devices branding (App Review
+    5.2.1); the name "Flipper Zero" in text is fine.
+    """
+
+    screen: str
+    factor: int
+    left: int
+    top: int
+
+
+@dataclass(frozen=True)
 class Scene:
     name: str  # output file name without .png
     canvas: str  # "iphone" or "ipad"
@@ -41,12 +68,34 @@ class Scene:
     # Centre of the faint coil rings, as fractions of the canvas.
     coil: tuple[float, float] = (0.5, 0.6)
     callout: Callout | None = None
+    lcd: Lcd | None = None
+    # A small line at the bottom of the canvas (what the app needs).
+    note: str = ""
+    # The device's width (default: the canvas's) and the centre of it, as a
+    # fraction of the canvas width.
+    device_width: int | None = None
+    device_x: float = 0.5
 
 
 SCENES = [
-    # iPhone 6.9": the first two say what the app is for.
+    # iPhone 6.9": the first one says the app needs a Flipper Zero, the next
+    # two what it is for.
     Scene(
-        "iphone-1-weigh",
+        "iphone-1-flipper",
+        "iphone",
+        "phone",
+        "iphone-flipper-light.png",
+        "Scan with Flipper Zero",
+        "Hold a spool's tag to it, the app does the rest.",
+        coil=(0.3, 0.62),
+        # The spool of the newest row, as the Flipper shows it.
+        lcd=Lcd("2_spool.png", 7, 20, 480),
+        note=REQUIRES,
+        device_width=290,
+        device_x=0.58,
+    ),
+    Scene(
+        "iphone-2-weigh",
         "iphone",
         "phone",
         "iphone-weight-light.png",
@@ -55,7 +104,7 @@ SCENES = [
         coil=(0.5, 0.42),
     ),
     Scene(
-        "iphone-2-feed",
+        "iphone-3-feed",
         "iphone",
         "phone",
         "iphone-feed-light.png",
@@ -64,16 +113,16 @@ SCENES = [
         coil=(0.12, 0.3),
     ),
     Scene(
-        "iphone-3-spools",
+        "iphone-4-spools",
         "iphone",
         "phone",
         "iphone-spools-search-light.png",
         "Your whole shelf, searchable",
-        "Find any spool by material, color or brand.",
+        "No Flipper at hand? Find any spool anyway.",
         coil=(0.88, 0.36),
     ),
     Scene(
-        "iphone-4-link",
+        "iphone-5-link",
         "iphone",
         "phone",
         "iphone-link-light.png",
@@ -82,7 +131,7 @@ SCENES = [
         coil=(0.15, 0.62),
     ),
     Scene(
-        "iphone-5-watch",
+        "iphone-6-watch",
         "iphone",
         "watch",
         "watch-weight.png",
@@ -91,7 +140,7 @@ SCENES = [
         coil=(0.5, 0.6),
     ),
     Scene(
-        "iphone-6-private",
+        "iphone-7-private",
         "iphone",
         "phone",
         "iphone-feed-dark.png",
@@ -102,7 +151,22 @@ SCENES = [
     ),
     # iPad 13".
     Scene(
-        "ipad-1-feed",
+        "ipad-1-flipper",
+        "ipad",
+        "pad",
+        "ipad-flipper-light.png",
+        "Scan with Flipper Zero",
+        "Hold a spool's tag to the Flipper, the app does the rest.",
+        coil=(0.3, 0.72),
+        # The newest card, Dark Brown saved by the Flipper, next to the
+        # Flipper's screen of the same spool.
+        callout=Callout((56, 404, 635, 225), width=470, top=1098, centre_x=0.69),
+        lcd=Lcd("2_spool.png", 8, 44, 768),
+        note=REQUIRES,
+        device_x=0.54,
+    ),
+    Scene(
+        "ipad-2-feed",
         "ipad",
         "pad",
         "ipad-feed-light.png",
@@ -113,18 +177,18 @@ SCENES = [
         callout=Callout((56, 404, 635, 438), width=540, top=790),
     ),
     Scene(
-        "ipad-2-spools",
+        "ipad-3-spools",
         "ipad",
         "pad",
         "ipad-spools-light.png",
         "Your inventory at a glance",
-        "Every active spool and what's left on it.",
+        "No Flipper at hand? Every spool and what's left on it.",
         coil=(0.82, 0.5),
         # Pumpkin Orange, running low.
         callout=Callout((56, 386, 635, 174), width=620, top=880),
     ),
     Scene(
-        "ipad-3-link",
+        "ipad-4-link",
         "ipad",
         "pad",
         "ipad-link-light.png",
@@ -133,7 +197,7 @@ SCENES = [
         coil=(0.5, 0.62),
     ),
     Scene(
-        "ipad-4-private",
+        "ipad-5-private",
         "ipad",
         "pad",
         "ipad-feed-dark.png",

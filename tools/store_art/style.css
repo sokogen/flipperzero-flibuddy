@@ -95,7 +95,6 @@ header p {
 
 .device {
   position: absolute;
-  left: 50%;
   transform: translateX(-50%);
 }
 
@@ -281,4 +280,44 @@ header p {
   height: calc(var(--s) * 0.24);
   border-radius: 0 calc(var(--s) * 0.012) calc(var(--s) * 0.012) 0;
   background: #3a3e43;
+}
+
+/* A Flipper Zero screen: the qFlipper export, scaled by a whole factor
+   with nearest neighbour, on the orange glass of the LCD in a plain
+   graphite bezel. Only the screen, never the Flipper's body or branding.
+   Nothing may paint over the image: --bezel and --glass are whole CSS
+   pixels, so the screen starts on a whole canvas pixel. */
+.lcd {
+  position: absolute;
+  padding: var(--bezel);
+  border-radius: calc(var(--bezel) * 1.5);
+  background: linear-gradient(150deg, #50565e, #2b2e33 22%, #222428 78%, #464b52);
+  box-shadow:
+    0 calc(var(--canvas-w) * 0.035) calc(var(--canvas-w) * 0.08) rgba(var(--shadow), 0.30),
+    0 calc(var(--canvas-w) * 0.007) calc(var(--canvas-w) * 0.018) rgba(var(--shadow), 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.lcd .glass {
+  padding: var(--glass);
+  border-radius: calc(var(--bezel) * 0.35);
+  background: rgb(254, 138, 44);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.lcd img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* What the app needs, small and calm at the bottom of the canvas. */
+.note {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  margin: 0;
+  text-align: center;
+  font-size: var(--note);
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--muted);
+  text-wrap: balance;
 }

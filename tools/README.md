@@ -70,13 +70,19 @@ Store product page images, in `host/Apple/.build/store-art` (git-ignored):
 make store-art                       # apple-build, fresh screenshots, images
 uv run python -m store_art           # images from the screenshots already taken
 uv run python -m store_art --capture # take the screenshots first
-uv run python -m store_art --only iphone-1-weigh ipad-2-spools
+uv run python -m store_art --only iphone-1-flipper ipad-3-spools
 ```
 
 `scenes.py` lists the images in App Store order: the raw screenshot, the
 headline and subhead, light or dark, the centre of the background rings
 and, on the iPad, an enlarged card of the screen (a crop in screenshot
-pixels; check it when the iPad feed or Spools layout changes).
+pixels; check it when the iPad feed or Spools layout changes). The first
+image of each set says the app needs a Flipper Zero: a Flipper screen from
+`flipper/screenshots` next to the device, scaled by a whole factor with
+nearest neighbour in a plain bezel (only the screen, never the Flipper's
+body or branding), and a line at the bottom with what the app needs. Its
+raw screenshot plays the same spool (`-FliBuddyDemoSet flipper`); the
+render fails unless the PNG holds the Flipper screen pixel for pixel.
 `style.css` draws the device frames (iPhone 6.9", iPad Pro 13", Apple
 Watch 46 mm) and the background from the app icon's colours; `render.py`
 writes one HTML page per image and screenshots it with headless Google

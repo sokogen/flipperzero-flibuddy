@@ -5,8 +5,10 @@ screenshot in a device frame drawn in CSS, the caption), which headless
 Google Chrome screenshots at the canvas size in CSS pixels times the device
 scale factor, so the PNG has the exact App Store size: iPhone 6.9"
 1320x2868, iPad 13" 2064x2752. The Apple Watch images are the raw
-captures. Every output is flattened to RGB (no alpha) with an sRGB profile
-and checked for its size. `preview.html` shows the set at thumbnail and
+captures. A scene's Flipper Zero screen is a qFlipper export from
+`flipper/screenshots`, scaled by a whole factor with nearest neighbour; the
+render fails unless the PNG holds it pixel for pixel. Every output is
+flattened to RGB (no alpha) with an sRGB profile and checked for its size. `preview.html` shows the set at thumbnail and
 full size with the captions.
 
 Run from tools/: `uv run python -m store_art` (`--capture` takes the raw
@@ -22,12 +24,13 @@ from pathlib import Path
 
 from PIL import Image, ImageCms
 
-from store_art.scenes import SCENES, WATCH, Callout, Scene
+from store_art.scenes import SCENES, WATCH, Callout, Lcd, Scene
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 SHOTS = REPO / "host" / "Apple" / ".build" / "store-shots"
 OUT = REPO / "host" / "Apple" / ".build" / "store-art"
+FLIPPER_SHOTS = REPO / "flipper" / "screenshots"
 CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 # Canvas size in CSS pixels, device scale factor and layout, per canvas.
@@ -35,10 +38,12 @@ CANVASES = {
     "iphone": {
         "w": 440, "h": 956, "scale": 3, "margin": 26, "top": 54, "h1": 40, "h1-width": 350, "sub": 16, "gap": 12,
         "phone": 312, "watch": 250, "bottom": 40,
+        "note": 12, "note-bottom": 22, "note-room": 64, "lcd-bezel": 12, "lcd-glass": 8,
     },
     "ipad": {
         "w": 1032, "h": 1376, "scale": 2, "margin": 64, "top": 74, "h1": 60, "h1-width": 904, "sub": 25, "gap": 14,
         "pad": 744, "bottom": 50,
+        "note": 18, "note-bottom": 30, "note-room": 88, "lcd-bezel": 18, "lcd-glass": 12,
     },
 }
 WATCH_SIZE = (416, 496)
@@ -75,13 +80,17 @@ def coil_svg(width: int, height: int, centre: tuple[float, float]) -> str:
     )
 
 
+def device_style(c: dict) -> str:
+    return f'left:{c["device-x"] * 100:.2f}%;bottom:{c["bottom"]}px'
+
+
 def phone_html(src: str, c: dict) -> str:
     buttons = "".join(
         f'<span class="button {side}" style="top:{top * 100:.1f}%;height:{height * 100:.1f}%"></span>'
         for side, top, height in PHONE_BUTTONS
     )
     return (
-        f'<div class="device phone" style="--s:{c["phone"]}px;bottom:{c["bottom"]}px">{buttons}'
+        f'<div class="device phone" style="--s:{c["phone"]}px;{device_style(c)}">{buttons}'
         f'<div class="bezel"><div class="screen"><img src="{src}" alt="">'
         '<div class="island"></div></div></div></div>'
     )
@@ -89,7 +98,7 @@ def phone_html(src: str, c: dict) -> str:
 
 def pad_html(src: str, c: dict, grabber: str) -> str:
     return (
-        f'<div class="device pad" style="--s:{c["pad"]}px;bottom:{c["bottom"]}px">'
+        f'<div class="device pad" style="--s:{c["pad"]}px;{device_style(c)}">'
         f'<div class="bezel"><div class="screen"><img src="{src}" alt="">'
         f'<span class="grabber" style="background:{grabber}"></span></div>'
         '<span class="camera"></span></div></div>'
@@ -121,8 +130,59 @@ def callout_html(callout: Callout, src: str, shot_size: tuple[int, int], c: dict
     )
 
 
-def page(scene: Scene, shot: Path) -> str:
-    c = CANVASES[scene.canvas]
+FLIPPER_EXPORT = (512, 256)  # qFlipper saves the 128x64 screen at 4x
+
+
+def lcd_image(lcd: Lcd) -> Image.Image:
+    """The Flipper screen at `lcd.factor` pixels per Flipper pixel."""
+    with Image.open(FLIPPER_SHOTS / lcd.screen) as im:
+        export = im.convert("RGB")
+    if export.size != FLIPPER_EXPORT:
+        raise SystemExit(f"{lcd.screen}: {export.size}, expected a {FLIPPER_EXPORT} qFlipper export")
+    native = export.resize((128, 64), Image.Resampling.NEAREST)
+    if native.resize(FLIPPER_EXPORT, Image.Resampling.NEAREST).tobytes() != export.tobytes():
+        raise SystemExit(f"{lcd.screen}: not a 4x qFlipper export")
+    return native.resize((128 * lcd.factor, 64 * lcd.factor), Image.Resampling.NEAREST)
+
+
+def lcd_origin(lcd: Lcd, c: dict) -> tuple[int, int]:
+    """Where the screen's top left pixel lands in the PNG."""
+    inset = c["lcd-bezel"] + c["lcd-glass"]
+    return (lcd.left + inset) * c["scale"], (lcd.top + inset) * c["scale"]
+
+
+def lcd_html(lcd: Lcd, src: str, c: dict) -> str:
+    w, h = 128 * lcd.factor / c["scale"], 64 * lcd.factor / c["scale"]
+    return (
+        f'<div class="lcd" style="left:{lcd.left}px;top:{lcd.top}px;--bezel:{c["lcd-bezel"]}px;'
+        f'--glass:{c["lcd-glass"]}px"><div class="glass">'
+        f'<img src="{src}" alt="" style="width:{w:.4f}px;height:{h:.4f}px"></div></div>'
+    )
+
+
+def check_lcd(png: Path, lcd: Lcd, c: dict) -> None:
+    """Fail unless the PNG holds the Flipper screen pixel for pixel."""
+    want = lcd_image(lcd)
+    x, y = lcd_origin(lcd, c)
+    with Image.open(png) as im:
+        got = im.convert("RGB").crop((x, y, x + want.width, y + want.height))
+    if got.tobytes() != want.tobytes():
+        raise SystemExit(f"{png}: the Flipper screen {lcd.screen} is not pixel exact at {x},{y}")
+
+
+def layout(scene: Scene) -> dict:
+    """The canvas layout with the scene's device size and position."""
+    c = dict(CANVASES[scene.canvas])
+    if scene.device_width:
+        c[scene.device] = scene.device_width
+    if scene.note:
+        c["bottom"] = c["note-room"]
+    c["device-x"] = scene.device_x
+    return c
+
+
+def page(scene: Scene, shot: Path, lcd_src: Path | None = None) -> str:
+    c = layout(scene)
     src = shot.as_uri()
     with Image.open(shot) as im:
         size = im.size
@@ -134,6 +194,10 @@ def page(scene: Scene, shot: Path) -> str:
         device = {"phone": phone_html, "watch": watch_html}[scene.device](src, c)
     if scene.callout:
         device += callout_html(scene.callout, src, size, c)
+    if scene.lcd and lcd_src:
+        device += lcd_html(scene.lcd, lcd_src.as_uri(), c)
+    if scene.note:
+        device += f'<p class="note" style="--note:{c["note"]}px;bottom:{c["note-bottom"]}px">{html.escape(scene.note)}</p>'
     style = (
         f"--canvas-w:{c['w']}px;--canvas-h:{c['h']}px;--margin:{c['margin']}px;--top:{c['top']}px;"
         f"--h1:{c['h1']}px;--h1-width:{c['h1-width']}px;--sub:{c['sub']}px;--gap:{c['gap']}px;"
@@ -194,7 +258,8 @@ def preview(out: Path, scenes: list[Scene], watch: list[tuple[str, str]]) -> Pat
         )
 
     def captioned(scene: Scene) -> tuple[str, str]:
-        return scene.name, f"<br>{html.escape(scene.headline)}<br><i>{html.escape(scene.subhead)}</i>"
+        note = f"<br><small>{html.escape(scene.note)}</small>" if scene.note else ""
+        return scene.name, f"<br>{html.escape(scene.headline)}<br><i>{html.escape(scene.subhead)}</i>{note}"
 
     iphone = [captioned(s) for s in scenes if s.canvas == "iphone"]
     ipad = [captioned(s) for s in scenes if s.canvas == "ipad"]
@@ -266,9 +331,15 @@ def main(argv: list[str] | None = None) -> int:
         profile = Path(tmp) / "chrome"
         for scene in scenes:
             page_path = pages / f"{scene.name}.html"
-            page_path.write_text(page(scene, (args.shots / scene.shot).resolve()), encoding="utf-8")
+            lcd_src = None
+            if scene.lcd:
+                lcd_src = pages / f"{scene.name}-lcd.png"
+                lcd_image(scene.lcd).save(lcd_src)
+            page_path.write_text(page(scene, (args.shots / scene.shot).resolve(), lcd_src), encoding="utf-8")
             raw = Path(tmp) / f"{scene.name}.png"
             screenshot(page_path, raw, scene.canvas, profile)
+            if scene.lcd:
+                check_lcd(raw, scene.lcd, layout(scene))
             flatten(raw, args.out / f"{scene.name}.png", canvas_size(scene.canvas))
             print(args.out / f"{scene.name}.png")
         for name, shot in watch:
