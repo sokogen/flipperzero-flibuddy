@@ -7,6 +7,7 @@ files and the Makefile targets, which no other suite exercises.
 """
 
 import plistlib
+import re
 from pathlib import Path
 
 import yaml
@@ -307,6 +308,10 @@ def test_the_store_screenshot_script_covers_the_required_devices():
     assert "host/Apple/.build/store-shots" in script
     # A missing simulator fails before the first shot.
     assert script.index("simctl list devices") < script.index('"$shot"')
-    for argument in ("-FliBuddyDemoSet store", "-FliBuddyDemoFocus none", "-FliBuddyDemoSheet link",
-                     "-FliBuddyDemoSearch pla", "-FliBuddyDemoQR YES"):
-        assert argument in script
+    # A misspelt demo argument is ignored by the app and silently gives the
+    # wrong screen: every one the script passes must be one the demo reads.
+    demo = (REPO / "host" / "Sources" / "FliBuddyCore" / "Demo" / "DemoFixtures.swift").read_text(encoding="utf-8")
+    known = set(re.findall(r'"(-FliBuddyDemo\w*)"', demo))
+    used = set(re.findall(r"-FliBuddyDemo\w*", script))
+    assert "-FliBuddyDemoSet" in used
+    assert used <= known, used - known
