@@ -9,7 +9,9 @@
 # Boots the simulator if needed; on an iPhone or iPad sets the appearance
 # (default light), the Dynamic Type size (default large; e.g. extra-large,
 # accessibility-medium) and the status bar to 9:41 (watchOS simulators
-# support none of these); installs the app `make apple-build` put in
+# support none of these: on a watch the simulator's time zone is set to the
+# Etc/GMT zone where it is now nine o'clock, so the clock reads 9:xx, and
+# reset afterwards); installs the app `make apple-build` put in
 # host/Apple/.build, launches it with the demo argument, waits (default 4 s)
 # and saves a PNG. Launch arguments after the output go to the app, e.g.
 # `-FliBuddyDemoPane spools` to open the demo on the Spools tab.
@@ -97,6 +99,24 @@ if [ "$watch" = 0 ]; then
     xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active \
         --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 ||
         echo "warning: status bar not overridden" >&2
+fi
+
+if [ "$watch" = 1 ]; then
+    # No status bar override on watchOS, but Carousel, which draws the
+    # clock, follows TZ from the simulator's launchd. Only whole-hour IANA
+    # zones work (a POSIX offset such as UTC-07:11 is ignored), so the
+    # minutes stay the real ones.
+    utc_hour=$(date -u +%H)
+    offset=$(( (9 - ${utc_hour#0} + 24) % 24 ))
+    [ "$offset" -gt 14 ] && offset=$((offset - 24))
+    if [ "$offset" -ge 0 ]; then zone=Etc/GMT-$offset; else zone=Etc/GMT+$((-offset)); fi
+    trap 'xcrun simctl spawn "$udid" launchctl unsetenv TZ >/dev/null 2>&1 || true
+        xcrun simctl spawn "$udid" launchctl kickstart -k system/com.apple.Carousel >/dev/null 2>&1 || true' EXIT
+    xcrun simctl spawn "$udid" launchctl setenv TZ "$zone"
+    xcrun simctl spawn "$udid" launchctl kickstart -k system/com.apple.Carousel >/dev/null ||
+        echo "warning: watch clock not moved to 9 o'clock" >&2
+    # Carousel shows a spinner for a few seconds after the restart.
+    sleep 12
 fi
 
 xcrun simctl install "$udid" "$app"
