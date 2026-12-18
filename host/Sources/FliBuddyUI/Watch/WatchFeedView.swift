@@ -51,12 +51,16 @@ public struct WatchRootView: View {
                 }
             }
         }
-        .onChange(of: feed.items) { _, items in
-            navigation.update(items)
-            // The demo's `-FliBuddyDemoFocus newest`.
-            if feed.opensNewestWaitingRow, let newest = items.first, newest.isWaiting {
-                navigation.open(newest.id)
-            }
+        .onChange(of: feed.items) { _, items in navigation.update(items) }
+        .task {
+            // The demo's `-FliBuddyDemoFocus newest`: once the script has
+            // played (it takes well under a second), open the newest row
+            // waiting for a weight. Opening each one in turn while it plays
+            // is not reliable: the stack does not always swap one detail
+            // for another.
+            guard feed.opensNewestWaitingRow else { return }
+            try? await Task.sleep(for: .seconds(3))
+            if let newest = feed.items.first(where: \.isWaiting) { navigation.open(newest.id) }
         }
         .onChange(of: feed.haptic) { _, haptic in
             switch haptic?.kind {

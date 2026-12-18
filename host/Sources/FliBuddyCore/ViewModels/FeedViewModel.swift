@@ -265,9 +265,9 @@ public final class FeedViewModel {
     /// The demo's `-FliBuddyDemoFocus none`: no row takes the keyboard.
     public var startsUnfocused = false
 
-    /// The demo's `-FliBuddyDemoFocus newest`, on the watch: while the script
-    /// plays, the newest row that waits for a weight opens, so a screenshot
-    /// lands on the last scan's weight entry.
+    /// The demo's `-FliBuddyDemoFocus newest`, on the watch: once the script
+    /// has played, the newest row that waits for a weight opens, so a
+    /// screenshot lands on the last scan's weight entry.
     public var opensNewestWaitingRow = false
 
     /// The demo's `-FliBuddyDemoSheet link`: the first row that offers Link to
